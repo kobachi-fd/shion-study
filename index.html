@@ -97,6 +97,7 @@ h2.sec:first-child{margin-top:2px}
 #view-timer .card.px,#view-calendar .card.px{border-width:2px;border-color:var(--line2);box-shadow:none}
 #view-prep input,#view-prep select,#view-settings input,#view-settings select,
 #view-timer input,#view-timer select,#view-calendar input{border-width:1px}
+.badge .ic img{display:block}
 .tabs .dot{position:absolute;top:5px;right:calc(50% - 16px);min-width:15px;height:15px;padding:0 3px;
   background:var(--red);color:#fff;font-size:10px;line-height:15px;border-radius:8px;text-align:center}
 .goal-in{width:76px;padding:5px 6px;font-size:14px;text-align:right}
@@ -225,20 +226,20 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 .cal-head .ym{font-size:20px;color:var(--cyan);flex:1;text-align:center}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-grid .dow{text-align:center;font-size:12px;color:var(--sub);padding:3px 0}
-.cal-day{min-height:52px;border:2px solid var(--line2);background:#070d20;padding:3px;
+.cal-day{min-height:60px;border:2px solid var(--line2);background:#070d20;padding:3px;
   text-align:left;position:relative;font-size:13px;color:var(--ink)}
 .cal-day.out{opacity:.32}
 .cal-day.today{border-color:var(--gold)}
 .cal-day.sel{border-color:var(--blue);background:#0d2148}
-.cal-day .min{font-size:11px;color:var(--green);display:block;line-height:1.3}
+.cal-day .min{font-size:12px;color:var(--green);display:block;line-height:1.3}
 .cal-day .ev{font-size:10px;color:var(--pink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal-day .stamp{position:absolute;right:2px;top:1px;color:var(--gold);font-size:13px}
 .cal-day{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;overflow:hidden;min-width:0}
 .cal-grid>*{min-width:0}
-.cal-day .dn{display:block;font-size:12px;line-height:1.2}
+.cal-day .dn{display:block;font-size:13px;line-height:1.2}
 .cal-day.heat1{background:#0b2350}.cal-day.heat2{background:#12357a}.cal-day.heat3{background:#1a4aa8}.cal-day.heat4{background:#2a64d6}
 .cal-day.exam{border-color:var(--gold)}
-.cal-day .tag{display:block;font-size:9.5px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden}
+.cal-day .tag{display:block;font-size:11px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden}
 .cal-day .tag.exam{color:var(--gold)}
 .cal-day .tag.rv{color:#ffc4bd}
 .cal-legend i{display:inline-block;width:10px;height:10px;margin-right:2px;vertical-align:-1px;border:1px solid var(--line2)}
@@ -306,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.10.0";
+var APP_VERSION = "1.11.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -633,7 +634,7 @@ function affinityByLv(lv){ return AFFINITY.filter(function(a){return a.lv===lv;}
 function openLetter(lv){
   var a=affinityByLv(lv); if(!a) return;
   S.letters.forEach(function(l){ if(l.lv===lv) l.unread=false; }); save();
-  showModal('<div style="text-align:center"><div style="font-size:40px">💌</div>'+
+  showModal('<div style="text-align:center">'+uiBig("letter",48)+
     '<h3>シオンからの手紙</h3><p class="small">親密度「'+esc(a.name)+'」</p></div>'+
     '<p style="white-space:pre-wrap;line-height:1.9">'+esc(letterText(a))+'</p>'+
     '<button class="px-btn primary" data-close style="width:100%">大切にする</button>');
@@ -642,7 +643,7 @@ function openLetter(lv){
 function showLetterArrival(fresh){
   var latest=fresh[fresh.length-1], a=affinityByLv(latest.lv);
   renderAll();
-  showModal('<div style="text-align:center"><div style="font-size:46px">💌</div>'+
+  showModal('<div style="text-align:center">'+uiBig("letter",56)+
     '<h3>シオンから手紙が届いたわ</h3>'+
     '<p>親密度が「<b style="color:var(--pink)">'+esc(a.name)+'</b>」になりました</p>'+
     '<p style="color:var(--pink);letter-spacing:.1em">'+hearts(AFFINITY.indexOf(a))+'</p>'+
@@ -668,7 +669,7 @@ var BADGE_CATS = [
   {id:"level",label:"レベル"},{id:"study",label:"累計・記録"},{id:"streak",label:"連続・ログイン"},
   {id:"timer",label:"ポモドーロ・集中"},{id:"daily",label:"1日・週間・月間"},{id:"subject",label:"科目"},
   {id:"time",label:"時間帯"},{id:"goal",label:"目標・試験"},{id:"memo",label:"メモ・ネタ帳"},
-  {id:"calendar",label:"カレンダー"},{id:"shion",label:"シオン"}
+  {id:"calendar",label:"カレンダー"},{id:"prep",label:"短答・論文・復習"},{id:"shion",label:"シオン"}
 ];
 function tierOf(i,n){ return ["bronze","silver","gold","platinum","diamond"][Math.min(4,Math.floor(i/Math.max(1,n)*5))]; }
 function buildBadgeDefs(){
@@ -821,6 +822,12 @@ var BADGE_DEFS = buildBadgeDefs();
     [100,"星のかけら100","星のかけらを累計100個集める"],[500,"星のかけら500","星のかけらを累計500個集める"],
     [1000,"星のかけら1000","星のかけらを累計1000個集める"],[5000,"星のかけら5000","星のかけらを累計5000個集める"],
     [10000,"星のかけら10000","星のかけらを累計10000個集める"]]);
+  add("prep","✏️","問",null,"tantouQ",[[20,"短答デビュー","短答を累計20問解く"],[100,"短答100問","短答を累計100問解く"],
+    [300,"短答300問","短答を累計300問解く"],[1000,"短答千問","短答を累計1000問解く"],[3000,"短答三千問","短答を累計3000問解く"]]);
+  add("prep","📝","通",null,"ronbunCount",[[1,"初めての答案","論文を1通書く"],[5,"答案5通","論文を5通書く"],
+    [20,"答案20通","論文を20通書く"],[50,"答案50通","論文を50通書く"],[100,"答案百通","論文を100通書く"]]);
+  add("prep","🔁","件",null,"reviewGrad",[[1,"初めての卒業","復習を1件卒業させる"],[10,"卒業10件","復習を10件卒業させる"],
+    [30,"卒業30件","復習を30件卒業させる"],[100,"卒業百件","復習を100件卒業させる"]]);
   add("daily","🌈","日",null,"weekendDays",[[1,"週末の勉強","土日に勉強する"],[5,"週末5日","土日に5日勉強する"],
     [10,"週末10日","土日に10日勉強する"],[25,"週末25日","土日に25日勉強する"],
     [50,"週末50日","土日に50日勉強する"],[100,"週末百日","土日に100日勉強する"]]);
@@ -931,7 +938,8 @@ function progress(){
   S.sessions.forEach(function(s){ total+=s.minutes; dates[s.date]=1;
     if(s.date===todayKey()) today+=s.minutes; });
   var streak=streakOf(dates);
-  var xp=total*2+streak*10+S.bonusXp;
+  var pomoMin=0; S.sessions.forEach(function(s){ if(s.source==="pomodoro") pomoMin+=s.minutes; });
+  var xp=total*2+pomoMin+streak*10+S.bonusXp;  /* ポモドーロで記録した分は1分あたり+1XP（1.5倍） */
   var level=levelFromXp(xp);
   var visitSet={}; S.visitDates.forEach(function(d){ visitSet[d]=1; });
   var tier=(level>=8||streak>=14)?3:(level>=5||streak>=7)?2:(level>=3||streak>=3)?1:0;
@@ -998,6 +1006,8 @@ function badgeMetrics(p){
     noteCount:S.noteSeeds.length,
     noteUsed:S.noteSeeds.filter(function(n){return n.used;}).length,
     eventCount:S.events.length, tapCount:S.tapCount,
+    tantouQ:S.tantou.reduce(function(a,x){return a+x.total;},0), ronbunCount:S.ronbun.length,
+    reviewGrad:S.reviews.filter(function(r){return r.done;}).length,
     ownedCount:S.purchases.length, gachaCount:S.gachaCount,
     diaryCount:S.diary.length, xp:p.xp, starsEarned:starsEarned(),
     weekendDays:Object.keys(weekend).length,
@@ -1007,7 +1017,7 @@ function badgeMetrics(p){
   return m;
 }
 /* ショップ・ガチャ・星のかけらは廃止。その実績は、取ったものだけ獲得済みとして残す */
-var RETIRED_METRICS={ownedCount:1,gachaCount:1,starsEarned:1};
+var RETIRED_METRICS={ownedCount:1,gachaCount:1,starsEarned:1,tapCount:1};
 function calcBadges(){
   var p=progress(), m=badgeMetrics(p);
   return BADGE_DEFS.filter(function(d){
@@ -1054,7 +1064,7 @@ function recordStudy(subject,minutes,source){
     minutes:minutes,source:source||"manual",hour:new Date().getHours()});
   save();
   var p=progress();
-  toast("シオン「"+pick(PRAISE[p.tier])+"」 +"+(minutes*2)+"XP");
+  toast("シオン「"+pick(PRAISE[p.tier])+"」 +"+(minutes*(source==="pomodoro"?3:2))+"XP");
   if(!checkLevelUp(before)) checkNewBadges();
   renderAll();
 }
@@ -1148,7 +1158,7 @@ function showBadgeCelebration(fresh){
     '<h3>実績解除！</h3>';
   fresh.slice(0,6).forEach(function(b){
     html+='<p style="margin:6px 0"><span style="color:'+TIER_COLORS[b.def.tier]+'">◆'+
-      TIER_LABELS[b.def.tier]+'</span> '+b.def.icon+' '+esc(b.def.label)+'</p>';
+      TIER_LABELS[b.def.tier]+'</span> '+badgeIcon(b.def,20)+' '+esc(b.def.label)+'</p>';
   });
   if(fresh.length>6) html+='<p class="small">ほか '+(fresh.length-6)+' 個</p>';
   html+='<p>'+esc(pick(["実績解除よ。……やるじゃない。",
@@ -1157,6 +1167,9 @@ function showBadgeCelebration(fresh){
   showModal(html);
 }
 function uiBig(name,px){ return '<img class="big-ic" src="assets/ui/'+name+'.png" alt="" style="width:'+px+'px;height:'+px+'px">'; }
+var BADGE_CAT_ICON={level:"trophy",study:"chart",streak:"flame",timer:"clock",daily:"calendar",subject:"notebook",
+  time:"star",goal:"target",memo:"notebook",calendar:"calendar",prep:"pencil",shion:"heart"};
+function badgeIcon(d,px){ return '<img src="assets/ui/'+(BADGE_CAT_ICON[d.cat]||"trophy")+'.png" alt="" style="width:'+px+'px;height:'+px+'px;object-fit:contain'+(px<30?';vertical-align:-.3em':'')+'">'; }
 function itemIcon(i){
   return i.img?'<img class="item-img'+(i.tint?' '+i.tint:'')+'" src="'+i.img+'" alt="">':i.icon;
 }
@@ -1298,7 +1311,7 @@ function renderHome(){
     '</div>'+
     '<div class="dialogue" id="dialogue"><div class="bubble">'+
       '<img class="face" src="assets/9e2c235d4e.webp" alt="">'+
-      '<div class="who">シオン<span class="where">📍'+esc(action.sceneLabel)+'・'+esc(action.label)+
+      '<div class="who">シオン<span class="where">'+esc(action.sceneLabel)+'・'+esc(action.label)+
         (season?' '+season.icon+esc(season.label):'')+'</span></div><div id="home-line">'+esc(homeLine)+'</div>'+
     '</div></div>'+
     '<div class="home-bottom">'+
@@ -1366,7 +1379,7 @@ function homeTodayHtml(p){
       '<button data-today="goal" class="done">'+ui("target")+' 今日の目標 達成</button>');
   }else chips.push('<button data-today="setgoal">'+ui("target")+' 1日の目標を決める</button>');
   var ul=unreadLetters().length;
-  if(ul) chips.push('<button data-today="letter" class="warn">💌 シオンから手紙 <b>'+ul+'</b>通</button>');
+  if(ul) chips.push('<button data-today="letter" class="warn">'+ui("letter")+' シオンから手紙 <b>'+ul+'</b>通</button>');
   var due=reviewDueCount();
   if(due) chips.push('<button data-today="review" class="warn">'+ui("review")+' 復習 <b>'+due+'</b>件</button>');
   var rep=weeklyReport(weekStartOf(todayKey())), behind=null, worst=1;
@@ -1565,6 +1578,7 @@ function renderTimer(){
       (timer.phase!=="idle"?'<button class="px-btn" id="timer-finish">終了して記録</button>':'')+
       (timer.phase!=="idle"?'<button class="px-btn danger" id="timer-reset">リセット</button>':'')+
     '</div>'+
+    '<p class="small" style="text-align:center;margin:10px 0 0">ポモドーロで記録した時間は XP 1.5倍</p>'+
     '<h2 class="sec">手動で記録</h2>'+
     '<div class="card px">'+
       '<label class="f">日付</label><input type="date" id="manual-date" value="'+todayKey()+'">'+
@@ -1724,7 +1738,7 @@ function renderCalendar(){
       '<span class="cal-legend"><i class="heat1"></i><i class="heat2"></i><i class="heat3"></i><i class="heat4"></i> 少→多</span></p>'+
     '<div class="cal-grid">'+cells+'</div>'+
     '<h2 class="sec">'+esc(calSelected)+'</h2>'+
-    (exams[calSelected]?'<div class="card px" style="border-color:var(--gold)!important;color:var(--gold)">🏁 '+esc(exams[calSelected])+
+    (exams[calSelected]?'<div class="card px" style="border-color:var(--gold)!important;color:var(--gold)">'+ui("calendar")+' '+esc(exams[calSelected])+
       (daysUntil(calSelected)>=0?'（あと'+daysUntil(calSelected)+'日）':'')+'</div>':'')+
     '<div class="card px"><div class="row"><span class="grow">勉強</span><b style="color:var(--gold);font-weight:normal">'+fmtMin(dayTotal)+'</b></div>'+
     (daySessions.length?daySessions.map(function(s){
@@ -1906,7 +1920,7 @@ function renderRecords(){
     '<h2 class="sec">外出先の解禁</h2><div class="card px">'+
       PLACES.map(function(pl){
         var open=p.level>=pl.unlock;
-        return '<div class="row" style="margin:6px 0"><span class="grow">'+(open?"📍":"🔒")+' '+esc(pl.label)+'</span>'+
+        return '<div class="row" style="margin:6px 0"><span class="grow">'+ui(open?"pin":"lock")+' '+esc(pl.label)+'</span>'+
           '<span class="small">'+(open?"解禁済み":"Lv."+pl.unlock+"で解禁")+'</span></div>';
       }).join("")+
       '<p class="small">昼間（9〜17時）は日替わりで外出します。今日は「'+
@@ -1941,7 +1955,7 @@ function badgeHtml(b){
   var curText=d.fmt==="min"?fmtMin(b.current):b.current+d.unit;
   var tgtText=d.fmt==="min"?fmtMin(d.target):d.target+d.unit;
   return '<div class="badge px'+(b.unlocked?"":" locked")+'">'+
-    '<div class="ic" style="border-color:'+TIER_COLORS[d.tier]+'">'+d.icon+'</div>'+
+    '<div class="ic" style="border-color:'+TIER_COLORS[d.tier]+'">'+badgeIcon(d,28)+'</div>'+
     '<div class="grow"><div class="nm"><span style="color:'+TIER_COLORS[d.tier]+'">◆'+
       TIER_LABELS[d.tier]+'</span> '+esc(d.label)+(b.unlocked?' <span style="color:var(--gold)">獲得済み</span>':'')+'</div>'+
     '<div class="ds">'+esc(d.desc)+'</div>'+
@@ -1959,10 +1973,11 @@ var shionSection="diary";
 function renderShion(){
   if(shionSection==="shop"||shionSection==="gacha") shionSection="diary";
   var unread=unreadLetters().length;
-  var sections=[["diary",ui("diary")+" 日記"],["letters","💌 手紙"+(unread?"（"+unread+"）":"")],
+  var sections=[["diary",ui("diary")+" 日記"],["letters",ui("letter")+" 手紙"+(unread?"（"+unread+"）":"")],
     ["plan",ui("plan")+" 勉強計画"],["season",ui("star")+" 季節"]];
   var body="";
   if(shionSection==="letters"){
+    deliverLetters();
     var af=affinityOf(progress().level);
     var got={}; S.letters.forEach(function(l){ got[l.lv]=l; });
     body='<div class="card px" style="text-align:center"><div class="small">シオンとの親密度</div>'+
@@ -1971,9 +1986,9 @@ function renderShion(){
       '<p class="small" style="margin:6px 0 0">'+(af.next?'Lv.'+af.next.lv+'で「'+esc(af.next.name)+'」に。次の手紙が届きます。':'すべての手紙が届きました。')+'</p></div>'+
       AFFINITY.filter(function(x){return x.letter;}).map(function(x){
         var l=got[x.lv];
-        if(!l) return '<div class="item px" style="opacity:.55"><div class="ic">🔒</div><div class="grow">'+
+        if(!l) return '<div class="item px" style="opacity:.55"><div class="ic">'+ui("lock","item-img")+'</div><div class="grow">'+
           '<div class="nm">？？？</div><div class="ds">Lv.'+x.lv+'で届きます</div></div></div>';
-        return '<div class="item px" data-letter="'+x.lv+'" style="cursor:pointer"><div class="ic">💌</div><div class="grow">'+
+        return '<div class="item px" data-letter="'+x.lv+'" style="cursor:pointer"><div class="ic">'+ui("letter","item-img")+'</div><div class="grow">'+
           '<div class="nm">'+esc(x.name)+(l.unread?' <span style="color:var(--pink);font-size:12px">NEW</span>':'')+'</div>'+
           '<div class="ds">'+esc(l.date)+' に届いた手紙</div></div><span class="chip">読む</span></div>';
       }).join("");
@@ -2055,8 +2070,8 @@ function planHtml(){
           '<span class="small">目安 '+fmtMin(Math.min(targetMin,shouldDone))+'</span></div>';
       }).join("")+'</div>';
   }
-  var weights={"憲法":12,"行政法":12,"民法":20,"商法":10,"民事訴訟法":12,"刑法":12,
-    "刑事訴訟法":12,"一般教養":5,"法律実務基礎":5};
+  var weights={"憲法":12,"行政法":11,"民法":19,"商法":10,"民事訴訟法":11,"刑法":12,
+    "刑事訴訟法":11,"一般教養":4,"法律実務基礎":5,"労働法":5};
   html+='<h2 class="sec">科目配分の目安（残り時間）</h2><div class="card px">'+
     Object.keys(weights).map(function(s){
       return '<div class="row" style="margin:6px 0"><span class="subj-dot" style="background:'+SUBJ_COLORS[s]+'"></span>'+
@@ -2067,6 +2082,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.11.0","勉強計画の科目配分に労働法。シオンのタップ回数の実績を、短答・論文・復習の実績に置き換え（取った分は残ります）。ポモドーロで記録した時間はXP1.5倍に。実績・手紙などのアイコンをドット絵に。カレンダーの文字を大きく。"],
   ["1.10.0","ポモドーロに長い休憩を追加（初期設定：4回ごとに15分）。"],
   ["1.9.1","ホーム画面が縦に動かないよう固定しました。"],
   ["1.9.0","紙吹雪を控えめに。残っていた絵文字をドット絵アイコンに。ニュース画面をなくし、お知らせはここ（設定）に。カレンダーに勉強時間・復習の予定・試験日を表示。対策の「科目目標」を廃止。"],
@@ -2599,7 +2615,7 @@ setTimeout(function(){
   if(!$("#overlay").classList.contains("on")&&askNameOnce()) return;
   if(deliverOnStartup()) return;
   if(S.settings.seenVersion!==APP_VERSION&&S.visitDates.length>1){
-    toast("シオン「アプリが v"+APP_VERSION+" になったわ。変わったところは⚙設定の一番下に書いておいたわ」");
+    toast("シオン「アプリが v"+APP_VERSION+" になったわ。ポモドーロで記録するとXPが1.5倍よ」");
   }
   if(S.settings.seenVersion!==APP_VERSION){ S.settings.seenVersion=APP_VERSION; save(); return; }
   var d=backupDaysAgo();
