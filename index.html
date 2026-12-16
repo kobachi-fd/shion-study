@@ -21,6 +21,11 @@
   --pink:#ff7eb6; --red:#ff4b3e; --green:#9dff70; --purple:#c792ff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+.scroll{overscroll-behavior:contain}
+#view-home{touch-action:none}
+#view-home .today{touch-action:pan-x}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
 button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none;padding:0}
@@ -28,7 +33,7 @@ input,select,textarea{font-family:inherit;color:var(--ink);background:#070d20;
   border:2px solid var(--line2);padding:9px 10px;font-size:15px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue)}
 img{user-select:none;-webkit-user-drag:none}
-#app{max-width:540px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+#app{max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column;
   position:relative;overflow:hidden;background:var(--bg);
   box-shadow:0 0 0 2px var(--line2),0 0 60px rgba(56,182,255,.15)}
 .view{display:none;flex:1;min-height:0;flex-direction:column}
@@ -301,7 +306,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.9.0";
+var APP_VERSION = "1.9.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -2052,6 +2057,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.9.1","ホーム画面が縦に動かないよう固定しました。"],
   ["1.9.0","紙吹雪を控えめに。残っていた絵文字をドット絵アイコンに。ニュース画面をなくし、お知らせはここ（設定）に。カレンダーに勉強時間・復習の予定・試験日を表示。対策の「科目目標」を廃止。"],
   ["1.8.0","シオンのセリフを拡充（時間帯・状況・親密度）。"],
   ["1.7.0","部屋の小物をなくし、シオンとの親密度と特別な手紙（全10通）を追加。セリフが時間でフェードアウト。"],
