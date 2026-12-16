@@ -306,7 +306,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.9.1";
+var APP_VERSION = "1.10.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -837,7 +837,7 @@ function defaultState(){
     gachaCount:0, gachaPity:0, pomoCount:0, pomoMinutes:0,
     visitDates:[], bonusXp:0, lastBonusDate:null,
     settings:{exam2027:"",exam2028:"",dailyGoal:0,pomoFocus:25,pomoRest:5,theme:"",accessory:"",
-      notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false},
+      pomoLong:15,longEvery:4,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false},
     plan:{targetHours:1000},
     seenBadges:[], weeklySeen:"", letterCount:0, coffeeCount:0,
     subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[]
@@ -1528,9 +1528,10 @@ function beep(times){
 function renderTimer(){
   var p=progress();
   var focusAction=ROOM_ACTIONS.work, restAction=ROOM_ACTIONS.morning;
-  var act=timer.phase==="rest"?restAction:focusAction;
+  var act=(timer.phase==="rest"||timer.phase==="long")?restAction:focusAction;
+  var every=Math.max(2,S.settings.longEvery||4), toLong=every-(timer.sets%every);
   var mm=pad(Math.floor(timer.remain/60)), ss=pad(timer.remain%60);
-  var phaseLabel=timer.phase==="focus"?"集中タイム":timer.phase==="rest"?"休憩タイム":"ポモドーロ";
+  var phaseLabel=timer.phase==="focus"?"集中タイム":timer.phase==="rest"?"休憩タイム":timer.phase==="long"?"長い休憩":"ポモドーロ";
   var subjBtns=SUBJECTS.map(function(s){
     return '<button data-subj="'+esc(s)+'" class="'+(timer.subject===s?"on":"")+'">'+
       '<span class="subj-dot" style="background:'+SUBJ_COLORS[s]+'"></span>'+esc(s)+'</button>';
@@ -1546,6 +1547,8 @@ function renderTimer(){
         '<img src="'+act.pose+'" alt="ちびシオン"></div>'+
     '</div></div>'+
     '<div class="timer-phase">'+phaseLabel+(timer.sets?'　'+timer.sets+'セット完了':'')+'</div>'+
+    '<div class="small" style="text-align:center;margin-top:-4px">'+(timer.phase==="long"?"しっかり休んで。次からまた"+every+"セットよ":
+      (toLong===1?"次の集中が終わったら長い休憩":"あと"+toLong+"セットで長い休憩"))+'</div>'+
     '<div class="timer-clock">'+mm+':'+ss+'</div>'+
     '<div class="bar" style="margin:10px 0 16px"><i style="width:'+
       (timer.total?Math.round((1-timer.remain/timer.total)*100):0)+'%"></i></div>'+
@@ -1553,6 +1556,8 @@ function renderTimer(){
     '<div class="grid2" style="margin-top:16px">'+
       '<div><label class="f">集中（分）</label><input type="number" id="pomo-focus" min="1" max="180" value="'+S.settings.pomoFocus+'"></div>'+
       '<div><label class="f">休憩（分）</label><input type="number" id="pomo-rest" min="1" max="60" value="'+S.settings.pomoRest+'"></div>'+
+      '<div><label class="f">長い休憩（分）</label><input type="number" id="pomo-long" min="1" max="90" value="'+(S.settings.pomoLong||15)+'"></div>'+
+      '<div><label class="f">長い休憩の間隔（回ごと）</label><input type="number" id="pomo-every" min="2" max="10" value="'+(S.settings.longEvery||4)+'"></div>'+
     '</div>'+
     '<div class="row" style="margin-top:18px">'+
       '<button class="px-btn primary grow" id="timer-main">'+
@@ -1580,6 +1585,10 @@ function renderTimer(){
     S.settings.pomoFocus=Math.max(1,Math.min(180,+e.target.value||25)); save(); });
   $("#pomo-rest").addEventListener("change",function(e){
     S.settings.pomoRest=Math.max(1,Math.min(60,+e.target.value||5)); save(); });
+  $("#pomo-long").addEventListener("change",function(e){
+    S.settings.pomoLong=Math.max(1,Math.min(90,+e.target.value||15)); save(); });
+  $("#pomo-every").addEventListener("change",function(e){
+    S.settings.longEvery=Math.max(2,Math.min(10,+e.target.value||4)); save(); renderTimer(); });
   $("#timer-main").addEventListener("click",function(){
     if(timer.phase==="idle") startPhase("focus");
     else if(timer.running){ timer.remain=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
@@ -1610,10 +1619,10 @@ function renderTimer(){
 }
 function startPhase(phase){
   timer.phase=phase;
-  timer.total=timer.remain=(phase==="focus"?S.settings.pomoFocus:S.settings.pomoRest)*60;
+  timer.total=timer.remain=(phase==="focus"?S.settings.pomoFocus:phase==="long"?(S.settings.pomoLong||15):S.settings.pomoRest)*60;
   timer.running=true;
   runTimer(); renderTimer();
-  toast(phase==="focus"?"シオン「集中よ。私も仕事に戻るわ」":"シオン「休憩よ。コーヒーでもどうぞ」");
+  toast(phase==="focus"?"シオン「集中よ。私も仕事に戻るわ」":phase==="long"?"シオン「"+timer.sets+"セットおつかれさま。長めに休みましょう。少し歩くのもいいわよ」":"シオン「休憩よ。コーヒーでもどうぞ」");
 }
 function timerTick(){
   if(!timer.running) return;
@@ -1638,14 +1647,15 @@ function finishPhase(){
     beep(3);
     var mins=S.settings.pomoFocus;
     S.pomoCount++; S.pomoMinutes+=mins; timer.sets++; save();
+    var isLong=timer.sets%Math.max(2,S.settings.longEvery||4)===0;
     if(S.settings.notifyPomo&&document.hidden)
-      notify("集中おわり","シオン「"+mins+"分おつかれさま。休憩よ」","pomo");
+      notify("集中おわり","シオン「"+mins+"分おつかれさま。"+(isLong?"長い休憩よ、しっかり休んで":"休憩よ")+"」","pomo");
     recordStudy(timer.subject,mins,"pomodoro");
-    startPhase("rest");
+    startPhase(isLong?"long":"rest");
   }else{
     beep(2);
     if(S.settings.notifyPomo&&document.hidden)
-      notify("休憩おわり","シオン「次の集中、行きましょう」","pomo");
+      notify(timer.phase==="long"?"長い休憩おわり":"休憩おわり","シオン「次の集中、行きましょう」","pomo");
     toast("シオン「休憩終わり。次の集中、行きましょう」");
     timer.phase="idle"; timer.remain=0; timer.total=0;
     renderAll();
@@ -2057,6 +2067,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.10.0","ポモドーロに長い休憩を追加（初期設定：4回ごとに15分）。"],
   ["1.9.1","ホーム画面が縦に動かないよう固定しました。"],
   ["1.9.0","紙吹雪を控えめに。残っていた絵文字をドット絵アイコンに。ニュース画面をなくし、お知らせはここ（設定）に。カレンダーに勉強時間・復習の予定・試験日を表示。対策の「科目目標」を廃止。"],
   ["1.8.0","シオンのセリフを拡充（時間帯・状況・親密度）。"],
