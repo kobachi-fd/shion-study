@@ -325,7 +325,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.13";
+var APP_VERSION = "1.22.14";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -2004,7 +2004,7 @@ function renderTimer(){
   }).join("");
   $("#view-timer").innerHTML=topbar("ポモドーロタイマー")+
     '<div class="scroll">'+
-    (timer.phase==="focus"?'<div class="timer-stage work-anim"><img src="'+POMO_WORK_ANIM+'" alt="作業中のシオン"></div>':
+    ((timer.phase==="focus"||timer.phase==="idle")?'<div class="timer-stage work-anim"><img src="'+POMO_WORK_ANIM+'" alt="作業中のシオン"></div>':
     '<div class="timer-stage"><div class="scene">'+
       '<img class="bg" src="assets/c593a75f1d.webp" alt="ちびシオンの部屋">'+
       '<div class="amb" style="background:'+act.amb+'"></div>'+
@@ -2575,6 +2575,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.14","ポモドーロを始める前の画面でも、作業するシオンのアニメーションを表示するようにしました。"],
   ["1.22.13","ポモドーロの集中中は、パソコンで作業するシオンのアニメーションが流れるようにしました。"],
   ["1.22.12","ホーム下のボタンを縦に大きくして、名前の帯でシオンの体が隠れないようにしました（顔から腰あたりまで見えます）。"],
   ["1.22.11","縦の短い画面では、ホーム下のボタンを少し小さくして、シオンが隠れないようにしました。"],
