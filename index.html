@@ -333,7 +333,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.23.1";
+var APP_VERSION = "1.23.2";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -578,15 +578,25 @@ function openWorkoutModal(){
     S.workouts=S.workouts.filter(function(d){ return d!==t; }); delete S.workoutParts[t]; save(); closeModal(); renderAll(); });
 }
 function toggleWorkout(){ openWorkoutModal(); }
+var woCalMonth=null;
+function shiftMonth(ym,d){ var y=+ym.slice(0,4), m=+ym.slice(5,7)-1+d; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+"-"+pad(m+1); }
 function workoutCardHtml(){
-  var t=todayKey(), ym=t.slice(0,7), start=addDays(t,-34);
-  start=weekStartOf(start);
+  var t=todayKey(), ym=t.slice(0,7);
+  var cm=woCalMonth||ym, first=cm+"-01", start=weekStartOf(first);
+  var nd=new Date(+cm.slice(0,4),+cm.slice(5,7),0).getDate(), last=cm+"-"+pad(nd);
+  var end=addDays(weekStartOf(last),6), cnt=0;
   var cells="";
-  ["月","火","水","木","金","土","日"].forEach(function(d){ cells+='<span style="font-size:10px;text-align:center;color:var(--ink2)">'+d+'</span>'; });
-  for(var k=start;k<=t;k=addDays(k,1)){
-    var on=workoutDone(k);
-    cells+='<span title="'+k+'" style="height:16px;border:2px solid '+(k===t?'var(--gold)':'var(--line2)')+';background:'+(on?'var(--green)':'#070d20')+'"></span>';
+  ["月","火","水","木","金","土","日"].forEach(function(d,i){ cells+='<span style="font-size:11px;text-align:center;color:'+(i===5?'#7fb4ff':i===6?'var(--pink)':'var(--ink2)')+'">'+d+'</span>'; });
+  for(var k=start;k<=end;k=addDays(k,1)){
+    var inM=k.slice(0,7)===cm, on=workoutDone(k); if(inM&&on) cnt++;
+    var fut=k>t;
+    cells+='<span title="'+k+'" style="height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;'+
+      'border:2px solid '+(k===t?'var(--gold)':'var(--line2)')+';background:'+(on?'#1f5a2a':'#070d20')+';opacity:'+(inM?(fut?.5:1):.25)+';color:'+(on?'#d6ffcc':'var(--ink)')+'">'+
+      (+k.slice(8))+(on?'<i style="font-style:normal;font-size:10px;line-height:1">💪</i>':'')+'</span>';
   }
+  var calHead='<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 6px">'+
+    '<button class="chip" id="wo-prev">◀</button><span>'+cm.slice(0,4)+'年'+(+cm.slice(5,7))+'月　<span class="small" style="margin:0">'+cnt+'日</span></span>'+
+    '<button class="chip" id="wo-next"'+(cm>=ym?' disabled style="opacity:.3"':'')+'>▶</button></div>';
   return '<h2 class="sec">筋トレ</h2><div class="card px">'+
     '<div style="display:flex;gap:8px;margin-bottom:10px">'+
       '<div style="flex:1;text-align:center"><div class="small">今週</div><div style="font-size:22px;color:var(--gold)">'+workoutThisWeek()+'/'+workoutGoal()+'回</div></div>'+
@@ -601,7 +611,7 @@ function workoutCardHtml(){
       BODY_PARTS.map(function(b){ var a=partDaysAgo(b.id);
         return '<div style="border:2px solid var(--line2);padding:4px 6px;font-size:12px"><span style="color:#e8742e;opacity:'+(partColor(b.id)||0.15)+'">■</span> '+b.label+
           '<div class="small" style="margin:0">'+(a===null?'まだ':a===0?'今日':a+'日前')+'</div></div>'; }).join("")+'</div>'+
-    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:280px;margin:0 auto">'+cells+'</div>'+
+    calHead+'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+cells+'</div>'+
     '<button class="px-btn'+(workoutDone(t)?'':' primary')+'" id="wo-toggle" style="width:100%;margin-top:10px">'+(workoutDone(t)?'今日の記録を直す':'今日の筋トレを記録する')+'</button>'+
     '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span class="small" style="flex:1">1週間の目標（月曜はじまり）</span>'+
       '<select id="wo-goal" style="width:auto">'+[1,2,3,4,5,6,7].map(function(n){ return '<option value="'+n+'"'+(n===workoutGoal()?" selected":"")+'>週'+n+'回</option>'; }).join("")+'</select></div>'+
@@ -2449,6 +2459,9 @@ function renderRecords(){
   var bd=$("#badge-all");
   if(bd) bd.addEventListener("toggle",function(){ if(badgeOpen!==bd.open){ badgeOpen=bd.open; renderRecords(); } });
   var wt=$("#wo-toggle"); if(wt) wt.addEventListener("click",toggleWorkout);
+  var wp=$("#wo-prev"), wn=$("#wo-next");
+  if(wp) wp.addEventListener("click",function(){ woCalMonth=shiftMonth(woCalMonth||todayKey().slice(0,7),-1); renderRecords(); var c=$("#wo-prev"); if(c) c.scrollIntoView({block:"center"}); });
+  if(wn) wn.addEventListener("click",function(){ var cur=woCalMonth||todayKey().slice(0,7); if(cur>=todayKey().slice(0,7)) return; woCalMonth=shiftMonth(cur,1); renderRecords(); var c=$("#wo-next"); if(c) c.scrollIntoView({block:"center"}); });
   var wg=$("#wo-goal"); if(wg) wg.addEventListener("change",function(e){ S.settings.workoutGoal=+e.target.value; save(); renderRecords(); });
 }
 function badgeHtml(b){
@@ -2589,6 +2602,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.23.2","記録タブの筋トレの表を、日付入りの月ごとのカレンダーにしました（◀▶で前の月も見られます）。"],
   ["1.23.1","ポモドーロボタンのシオンの顔がボタン内にちゃんと収まるよう位置を直しました。"],
   ["1.23.0","ホームのポモドーロボタンを作り直しました。作業するシオンのアニメーションが流れ、集中中・休憩中の状態も表示します。"],
   ["1.22.15","ポモドーロの休憩中は、コーヒーを飲んでひと息つくシオンのアニメーションが流れるようにしました。"],
