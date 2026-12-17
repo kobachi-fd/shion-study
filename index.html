@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.0";
+var APP_VERSION = "1.22.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -475,73 +475,34 @@ function workoutWeekStreak(){
 }
 function workoutMonthCount(ym){ return S.workouts.filter(function(d){ return d.slice(0,7)===ym; }).length; }
 /* 部位ごとの表示（ドット絵のT字ポーズ）
-   h:肌 r:髪 n:首 p:パンツ / c:胸 k:背中 s:肩 a:腕 b:お腹 l:脚 g:お尻(脚に含める) */
-var BODY_FRONT=[
-".........rrrrr.........",
-"........rhhhhhr........",
-"........hhhhhhh........",
-"........hhhhhhh........",
-".........hhhhh.........",
-"..........nnn..........",
-"haaaaasssccccc"+"sssaaaaah",
-"hAAAAA.Sccccccc"+"S.AAAAAh",
-".......ccccCcccc.......",
-".......CCCCcCCCC.......",
-".......bbbbBbbbb.......",
-"........bbbBbbb........",
-"........BBBBBBB........",
-"........bbbBbbb........",
-"........ppppppp........",
-"........llL.Lll........",
-"........llL.Lll........",
-"........llL.Lll........",
-"........LLL.LLL........",
-"........llL.Lll........",
-"........llL.Lll........",
-"........hhh.hhh........"];
-var BODY_BACK=[
-".........rrrrr.........",
-"........rrrrrrr........",
-"........rrrrrrr........",
-"........rrrrrrr........",
-".........rrrrr.........",
-"..........nnn..........",
-"haaaaassskkkkk"+"sssaaaaah",
-"hAAAAA.SkkkKkkk"+"S.AAAAAh",
-".......kkkkKkkkk.......",
-".......KkkkKkkkK.......",
-".......kKkkKkkKk.......",
-"........kkkKkkk........",
-"........kkkKkkk........",
-"........ggggggg........",
-"........gggGggg........",
-"........llL.Lll........",
-"........llL.Lll........",
-"........LLL.LLL........",
-"........llL.Lll........",
-"........llL.Lll........",
-"........hhh.hhh........"];
+   x:体 r:髪 / c:胸 k:背中 s:肩 a:腕 b:お腹 l:脚 g:お尻(脚に含める)。大文字は少し暗い面 */
+var BODY_FRONT=[".....................xxx.....................", "....................xxxxx....................", "...................xxxxxxx...................", "..................xxxxxxxxx..................", "..................xxxxxxxxx..................", "..................xxxxxxxxx..................", "..................xxxxxxxxx..................", "...................xxxxxxx...................", "....................xxxxx....................", "....................xxxxx....................", "....................xxxxx....................", "....................xxxxx....................", ".............ssssxxxxxxxxxxxssss.............", "xxAAAAAaaaaxsssssxccccxcccxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxccccxcccxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxccccxcccxxssssxaaaaaAAAAAxx", "xxxxxxxxaaaaxsssxcccccxccccxxsssxaaaaxxxxxxxx", "..............sxccccccxcccccxss..............", "...............xccccccxccccccx...............", "...............xxxccccxccccxxx...............", "................xxxxxxxxxxxxx................", "................BBxbbbxbbbxBB................", "................BBxbbbxbbbxBB................", "................BBxxxxxxxxxBB................", "................BBxbbbxbbbxBB................", ".................BxbbbxbbbxB.................", ".................BxxxxxxxxxB.................", ".................BxbbbxbbbxB.................", ".................BxbbbxbbbxB.................", ".................BxxxxxxxxxB.................", ".................BxbbbxbbbxB.................", ".................BxbbbxbbbxB.................", "................xxxxxxxxxxxxx................", "...............xxxxxxxxxxxxxxx...............", "...............xxxxxxxxxxxxxxx...............", "...............xllllllxllllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xlllll...lllllx...............", "...............xxllll...llllxx...............", "................xllll...llllx................", "................xllll...llllx................", "................xllll...llllx................", "................xxlxx...xxlxx................", "................xxxxx...xxxxx................", "................xxxxx...xxxxx................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................xLLxx...xxLLx................", "................xLLxx...xxLLx................", "................xxxxx...xxxxx................", "................xxxxx...xxxxx................", "...............xxxxxxx.xxxxxxx...............", "...............xxxxxxx.xxxxxxx...............", "............................................."];
+var BODY_BACK=[".....................rrr.....................", "....................rrrrr....................", "...................rrrrrrr...................", "..................rrrrrrrrr..................", "..................rrrrrrrrr..................", "..................rrrrrrrrr..................", "..................rrrrrrrrr..................", "...................rrrrrrr...................", "....................rrrrr....................", "....................xxxxx....................", "....................xxxxx....................", "....................xkxkx....................", ".............sssxxkkkkxkkkkxssss.............", "xxAAAAAaaaaxsssssxkkkkxkkkxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxkkkkxkkkxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxkkkkxkkkxsssssxaaaaaAAAAAxx", "xxxxxxxxaaaaxsssxxxkkkxkkkxxxsssxaaaaxxxxxxxx", "..............sxkxxxxkxkxxxxxss..............", "...............xkkkxxxxxxxkkkx...............", "...............xkkkkkkxkkkkkkx...............", "................kkkkkkxkkkkkk................", "................kkkkkkxkkkkkk................", "................kkkkkkxkkkkkk................", "................xkkkkkxkkkkkx................", "................xkkkkkxkkkkkx................", ".................kkkkkxkkkkk.................", ".................xkkkkxkkkkx.................", ".................xkkkkxkkkkx.................", ".................xxkkxxxkkxx.................", ".................xxkxKxKxkxx.................", ".................xxKKKxKKKxx.................", ".................xxKKKxKKKxx.................", "................xxKKKKxKKKKxx................", "...............xxxxxxxxxxxxxxx...............", "...............xggggggxggggggx...............", "...............xggggggxggggggx...............", "...............xgggggg.ggggggx...............", "...............xgggggg.ggggggx...............", "...............xxggggg.gggggxx...............", "...............xxggggg.gggggxx...............", "...............xxxxxxx.xxxxxxx...............", "...............xllllll.llllllx...............", "...............xlllll...lllllx...............", "...............xlllll...lllllx...............", "................lllll...lllll................", "................xllll...llllx................", "................xllll...llllx................", "................xxlxx...xxlxx................", "................xxxxx...xxxxx................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................xLLLx...xLLLx................", "................xLLLx...xLLLx................", "................xLLLx...xLLLx................", "................xxxxx...xxxxx................", "................xxxxx...xxxxx................", "...............xxxxxxx.xxxxxxx...............", "...............xxxxxxx.xxxxxxx...............", "............................................."];
 var BODY_PARTS=[{id:"chest",label:"胸",ch:"c"},{id:"back",label:"背中",ch:"k"},{id:"shoulder",label:"肩",ch:"s"},
   {id:"arm",label:"腕",ch:"a"},{id:"abs",label:"お腹",ch:"b"},{id:"leg",label:"脚",ch:"lg"}];
 function partOfChar(ch){ ch=ch.toLowerCase(); for(var i=0;i<BODY_PARTS.length;i++) if(BODY_PARTS[i].ch.indexOf(ch)>=0) return BODY_PARTS[i].id; return null; }
 function shade(hex,f){ var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
-  return "#"+[r,g,b].map(function(v){ return ("0"+Math.round(v*f).toString(16)).slice(-2); }).join(""); }
-var BODY_FIXED={h:"#f3c9a8",r:"#1b1f33",n:"#e8b996",p:"#39456b"};
+  return "#"+[r,g,b].map(function(v){ return ("0"+Math.min(255,Math.round(v*f)).toString(16)).slice(-2); }).join(""); }
 function bodySvg(rows,colorOf,cell,clickable){
-  var W=rows[0].length, H=rows.length, out="", fill="";
+  var W=rows[0].length, H=rows.length, out="", CX=(W-1)/2;
   function at(x,y){ return (y>=0&&y<H&&x>=0&&x<W)?rows[y].charAt(x):"."; }
+  function low(c){ return c.toLowerCase(); }
   for(var y=-1;y<=H;y++) for(var x=-1;x<=W;x++){
-    var c=at(x,y);
+    var c=at(x,y), col, part=null;
     if(c==="."){
-      if(at(x-1,y)!=="."||at(x+1,y)!=="."||at(x,y-1)!=="."||at(x,y+1)!==".")
-        out+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="#060a18"/>';
-      continue;
+      if(at(x-1,y)!=="."||at(x+1,y)!=="."||at(x,y-1)!=="."||at(x,y+1)!==".") col="#05071a"; else continue;
+    }else if(c==="x") col=((x<=1||x>=W-2)&&y>=12&&y<=17)?"#3a456c":"#2c3454";
+    else if(c==="r") col="#161a2c";
+    else{
+      part=partOfChar(c); col=colorOf(part);
+      if(c!==low(c)) col=shade(col,0.85);
+      if(low(at(x,y-1))!==low(c)) col=shade(col,1.22);
+      else if(x<CX&&low(at(x-1,y))!==low(c)) col=shade(col,1.08);
+      else if(x>CX&&low(at(x+1,y))!==low(c)) col=shade(col,0.86);
     }
-    var part=partOfChar(c), col=part?colorOf(part):BODY_FIXED[c];
-    if(part&&c!==c.toLowerCase()) col=shade(col,0.78);
-    fill+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="'+col+'"'+(part&&clickable?' data-bpart="'+part+'"':'')+'/>';
+    out+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="'+col+'"'+(part&&clickable?' data-bpart="'+part+'"':'')+'/>';
   }
-  return '<svg viewBox="0 0 '+(W+2)+' '+(H+2)+'" width="'+(W+2)*cell+'" height="'+(H+2)*cell+'" shape-rendering="crispEdges" style="display:block'+(clickable?';cursor:pointer':'')+'">'+out+fill+'</svg>';
+  return '<svg viewBox="0 0 '+(W+2)+' '+(H+2)+'" width="'+(W+2)*cell+'" height="'+(H+2)*cell+'" shape-rendering="crispEdges" style="display:block'+(clickable?';cursor:pointer':'')+'">'+out+'</svg>';
 }
 function partLastDate(part){
   var best=null;
@@ -551,7 +512,7 @@ function partLastDate(part){
 function partDaysAgo(part){ var d=partLastDate(part); return d?-daysUntil(d):null; }
 var PART_HEAT=[[1,"#ff5a4a","今日・昨日"],[3,"#ff9d3c","2〜3日前"],[7,"#ffd166","4〜7日前"],[99999,"#7f88a3","8日以上前"]];
 function partColor(part){
-  var a=partDaysAgo(part); if(a===null) return "#3b4260";
+  var a=partDaysAgo(part); if(a===null) return "#4a5478";
   for(var i=0;i<PART_HEAT.length;i++) if(a<=PART_HEAT[i][0]) return PART_HEAT[i][1];
 }
 function bodyPairHtml(colorOf,cell,clickable){
@@ -563,7 +524,7 @@ function openWorkoutModal(){
   var t=todayKey(), was=workoutDone(t), sel=(S.workoutParts[t]||[]).slice();
   function draw(){
     var box=$("#wo-body"); if(!box) return;
-    box.innerHTML=bodyPairHtml(function(p){ return sel.indexOf(p)>=0?"#ff5a4a":"#56607e"; },6,true)+
+    box.innerHTML=bodyPairHtml(function(p){ return sel.indexOf(p)>=0?"#ff5a4a":"#4a5478"; },3,true)+
       '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">'+
       BODY_PARTS.map(function(b){ var on=sel.indexOf(b.id)>=0;
         return '<button class="chip" data-bp="'+b.id+'" style="'+(on?'background:#5a1d18;border-color:#ff5a4a;color:#ffd7d2':'')+'">'+b.label+(on?' ✓':'')+'</button>'; }).join("")+'</div>';
@@ -612,10 +573,10 @@ function workoutCardHtml(){
       '<div style="flex:1;text-align:center"><div class="small">達成が続いた週</div><div style="font-size:22px;color:var(--gold)">'+workoutWeekStreak()+'週</div></div>'+
       '<div style="flex:1;text-align:center"><div class="small">今月</div><div style="font-size:22px;color:var(--gold)">'+workoutMonthCount(ym)+'日</div></div>'+
       '</div>'+
-    bodyPairHtml(partColor,6,false)+
+    bodyPairHtml(partColor,3,false)+
     '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin:8px 0 4px">'+
       PART_HEAT.map(function(h){ return '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:'+h[1]+';display:inline-block"></i>'+h[2]+'</span>'; }).join("")+
-      '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#3b4260;display:inline-block"></i>まだ</span></div>'+
+      '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#4a5478;display:inline-block"></i>まだ</span></div>'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 12px">'+
       BODY_PARTS.map(function(b){ var a=partDaysAgo(b.id);
         return '<div style="border:2px solid var(--line2);padding:4px 6px;font-size:12px"><span style="color:'+partColor(b.id)+'">■</span> '+b.label+
@@ -2582,6 +2543,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.1","筋トレのドット絵を描き直しました（肩・胸・腹筋・背中・脚の筋肉の形がわかるように）。"],
   ["1.22.0","筋トレを部位ごとに記録できるように（胸・背中・肩・腕・お腹・脚）。記録タブにドット絵のT字ポーズを表示し、最近鍛えた部位ほど赤く光ります。しばらく空いている部位はシオンが教えてくれます。"],
   ["1.21.1","筋トレを毎日の連続ではなく「週◯回」の目標で数えるようにしました（記録タブで週1〜7回を選べます。最初は週3回）。休みの日があっても大丈夫で、シオンが声をかけるのは今週の目標が間に合わなくなりそうなときだけです。"],
   ["1.21.0","筋トレの記録を追加。ホーム上部の筋トレボタンを押すと今日やった印がつきます（勉強時間やXPとは別）。記録タブとカレンダーにも出ます。"],
