@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.12.0";
+var APP_VERSION = "1.13.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -350,7 +350,15 @@ var PLACES = [
   {id:"planetarium", label:"プラネタリウム", img:"assets/b84684bfd1.webp", unlock:10, ar:"4/3", spot:{x:65.5,y:53.5},
     labels:["プラネタリウムで星を眺める","プラネタリウムで昼休み","プラネタリウムで読書"],
     lines:["星を見てると、悩みが少し小さく見えるの。","昼間なのに夜空、ちょっと得した気分でしょう。"],
-    tap:["あれがオリオン座。……あなたの合格祈願、しておいたわ。","静かにね。今、流れ星が流れたの。"]}
+    tap:["あれがオリオン座。……あなたの合格祈願、しておいたわ。","静かにね。今、流れ星が流れたの。"]},
+  {id:"museum", label:"美術館", img:"assets/d5e8ea98dd.webp", unlock:12, ar:"4/3", spot:{x:28,y:64},
+    labels:["美術館で絵を眺める","美術館でひと休み","美術館で読書"],
+    lines:["いい絵って、何度見ても新しい発見があるの。条文も同じよ。","ここは静かでいいわね。考えごとがはかどるの。"],
+    tap:["あの月の絵、あなたの部屋に飾ったら似合いそう。","……しーっ。美術館では小声でね。"]},
+  {id:"aquarium", label:"水族館", img:"assets/8ed09a6c16.webp", unlock:14, ar:"4/3", spot:{x:81,y:57},
+    labels:["水族館でクラゲを眺める","水族館で昼休み","水族館で読書"],
+    lines:["クラゲって、何も考えてないように見えて、ちゃんと泳いでるのよ。","青い光の中だと、気持ちが落ち着くわ。"],
+    tap:["見て、ウミガメ。ゆっくりでも、ちゃんと前に進んでるでしょう。","エイが通ったわ。……あなたにも見せたかった。"]}
 ];
 /* 週末の夜だけの行き先（金・土の19〜21時） */
 var NIGHT_PLACE={id:"terrace", label:"夜のテラス", img:"assets/a02f196898.webp", unlock:7, ar:"4/3", spot:{x:33,y:50},
@@ -2107,6 +2115,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.13.0","シオンの行き先に「美術館」（Lv.12）と「水族館」（Lv.14）を追加。"],
   ["1.12.0","シオンの行き先に「温室」（Lv.4）「レコードショップ」（Lv.6）「プラネタリウム」（Lv.10）と、金・土の夜だけの「夜のテラス」（Lv.7）を追加。"],
   ["1.11.0","勉強計画の科目配分に労働法。シオンのタップ回数の実績を、短答・論文・復習の実績に置き換え（取った分は残ります）。ポモドーロで記録した時間はXP1.5倍に。実績・手紙などのアイコンをドット絵に。カレンダーの文字を大きく。"],
   ["1.10.0","ポモドーロに長い休憩を追加（初期設定：4回ごとに15分）。"],
@@ -2641,7 +2650,7 @@ setTimeout(function(){
   if(!$("#overlay").classList.contains("on")&&askNameOnce()) return;
   if(deliverOnStartup()) return;
   if(S.settings.seenVersion!==APP_VERSION&&S.visitDates.length>1){
-    toast("シオン「アプリが v"+APP_VERSION+" になったわ。……出かける場所、増やしたの」");
+    toast("シオン「アプリが v"+APP_VERSION+" になったわ。美術館と水族館にも行けるようになったの」");
   }
   if(S.settings.seenVersion!==APP_VERSION){ S.settings.seenVersion=APP_VERSION; save(); return; }
   var d=backupDaysAgo();
