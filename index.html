@@ -168,7 +168,8 @@ h2.sec:first-child{margin-top:2px}
 .icon-btn{width:44px;min-height:44px;background:rgba(5,9,24,.82);border:3px solid var(--line);
   box-shadow:0 0 0 2px rgba(0,0,0,.7);font-size:18px;color:var(--cyan)}
 .dialogue{position:absolute;left:12px;right:12px;z-index:8;pointer-events:none;
-  bottom:172px}
+  bottom:210px}
+.dialogue.top{bottom:auto!important;top:96px}
 .dialogue .bubble{background:rgba(246,250,255,.96);color:#12204a;border:3px solid #1a2c66;
   box-shadow:4px 4px 0 rgba(0,0,0,.5);padding:9px 12px 9px 52px;position:relative;
   font-size:15px;line-height:1.55;min-height:52px}
@@ -187,7 +188,7 @@ h2.sec:first-child{margin-top:2px}
 .pomo-btn .sub{font-size:12px;color:#bfe3ff}
 .pomo-btn .clock{margin-left:auto;font-size:26px;color:var(--cyan)}
 .menu4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.menu4 button .wo-count{position:absolute;top:3px;right:4px;background:rgba(4,8,22,.85);color:var(--gold);font-size:11px;padding:1px 5px;letter-spacing:0}
+.menu4 button .wo-count{color:var(--gold);font-weight:normal;letter-spacing:0;font-size:12px}
 .menu4 button{position:relative;height:84px;overflow:hidden;border:3px solid var(--line);display:flex;flex-direction:column;
   box-shadow:0 0 0 2px #04060f,3px 3px 0 rgba(0,0,0,.6);padding:0;background:#0b1226}
 .menu4 button .pic{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#22396e 0,#0f1a38 55%,#0b1226 100%)}
@@ -313,7 +314,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.9";
+var APP_VERSION = "1.22.10";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1611,12 +1612,22 @@ function positionScene(action){
   scene.style.aspectRatio=action.ar||"9/16";
   var left=sw/2 - action.spot.x/100*w;
   left=Math.max(sw-w, Math.min(0,left));
-  var top=sh/2 - action.spot.y/100*h;
+  /* 下のボタン群とセリフにシオンが隠れないよう、見えている範囲の中にシオンの足元を置く */
+  var hb=$(".home-bottom"), dlg=$("#dialogue"), hbH=hb?hb.offsetHeight:0, dH=dlg?dlg.offsetHeight:0;
+  if(dlg){ dlg.style.bottom=(hbH+8)+"px"; dlg.classList.remove("top"); }
+  var visBottom=sh-hbH-dH-20;
+  var footY=Math.min(sh/2+60, visBottom);
+  var top=footY - action.spot.y/100*h;
   top=Math.max(sh-h, Math.min(0,top));
   scene.style.width=w+"px";
   scene.style.left=left+"px";
   scene.style.top=top+"px";
   scene.style.transform="none";
+  /* それでも重なるとき（背景をそれ以上動かせないとき）は、セリフを画面の上側に出す */
+  if(dlg){
+    var feet=top+action.spot.y/100*h;
+    if(feet>visBottom+6) dlg.classList.add("top");
+  }
 }
 function renderHome(){
   var p=progress(), action=currentAction(p.level);
@@ -1672,7 +1683,7 @@ function renderHome(){
         '<button data-nav="calendar"><span class="pic"><img class="full" src="assets/129c336359.webp" alt=""></span><span class="lbl">カレンダー</span></button>'+
         '<button data-nav="memo"><span class="pic"><img class="full" src="assets/c7853432fc.webp" alt=""></span><span class="lbl">ネタ帳</span></button>'+
         '<button id="home-workout"><span class="pic"><img class="full" src="assets/b981b1b5ee.webp" alt="">'+
-          '<span class="wo-count">'+(workoutDone(todayKey())?'今日✓ ':'')+workoutThisWeek()+'/'+workoutGoal()+'</span></span><span class="lbl">筋トレ</span></button>'+
+          '</span><span class="lbl">筋トレ <b class="wo-count">'+(workoutDone(todayKey())?'✓':'')+workoutThisWeek()+'/'+workoutGoal()+'</b></span></button>'+
       '</div>'+
     '</div>'+
   '</div>'+tabsHtml();
@@ -2546,6 +2557,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.10","ホームでセリフや下のボタンがシオンに重ならないよう、シオンの見える位置を自動で調整するようにしました。筋トレの回数は絵の上ではなく名前の横に出します。"],
   ["1.22.9","ホーム下のカレンダー・ネタ帳・筋トレのボタンを、背景つきの新しいシオンの絵にしました。"],
   ["1.22.8","ホーム下のボタンに背景をつけました（カレンダーは部屋の机、ネタ帳は図書館、筋トレは公園）。"],
   ["1.22.7","ホーム下のカレンダー・ネタ帳・筋トレのボタンを新しいシオンの絵にして、文字が絵に重ならないよう、絵の下に名前を分けて表示するようにしました。"],
