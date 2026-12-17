@@ -186,7 +186,8 @@ h2.sec:first-child{margin-top:2px}
 .pomo-btn .big{font-size:21px;letter-spacing:.12em}
 .pomo-btn .sub{font-size:12px;color:#bfe3ff}
 .pomo-btn .clock{margin-left:auto;font-size:26px;color:var(--cyan)}
-.menu4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.menu4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.menu4 button .wo-count{position:absolute;top:3px;right:5px;left:auto;bottom:auto;background:rgba(4,8,22,.85);color:var(--gold);font-size:11px;padding:1px 5px;letter-spacing:0}
 .menu4 button{position:relative;height:50px;overflow:hidden;border:3px solid var(--line);
   box-shadow:0 0 0 2px #04060f,3px 3px 0 rgba(0,0,0,.6);padding:0;background:#0b1226}
 .menu4 button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
@@ -311,7 +312,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.4";
+var APP_VERSION = "1.22.5";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -465,6 +466,8 @@ var OUTING_PHASES = [
 /* 状況に合わせたセリフ */
 /* ---------------- 筋トレ（勉強とは別の記録） ---------------- */
 function workoutDone(key){ return S.workouts.indexOf(key)>=0; }
+/* ホーム下の筋トレボタンの絵（ちびシオンのイラストを入れる場所。未設定なら無地） */
+var WORKOUT_TILE_IMG="";
 function workoutGoal(){ return S.settings.workoutGoal||3; }
 function workoutWeekCount(ws){ var we=addDays(ws,6); return S.workouts.filter(function(d){ return d>=ws&&d<=we; }).length; }
 function workoutThisWeek(){ return workoutWeekCount(weekStartOf(todayKey())); }
@@ -1669,10 +1672,13 @@ function renderHome(){
       '<div class="menu4">'+
         '<button data-nav="calendar"><img src="assets/77a24f8e32.webp" alt=""><span>カレンダー</span></button>'+
         '<button data-nav="memo"><img src="assets/82f186cd4b.webp" alt=""><span>ネタ帳</span></button>'+
+        '<button id="home-workout">'+(WORKOUT_TILE_IMG?'<img src="'+WORKOUT_TILE_IMG+'" alt="">':'')+
+          '<span class="wo-count">'+(workoutDone(todayKey())?'今日✓ ':'')+workoutThisWeek()+'/'+workoutGoal()+'</span><span>筋トレ</span></button>'+
       '</div>'+
     '</div>'+
   '</div>'+tabsHtml();
   bindNav($("#view-home"));
+  $("#home-workout").addEventListener("click",openWorkoutModal);
   positionScene(action);
   $$("[data-today]").forEach(function(b){ b.addEventListener("click",function(ev){
     ev.stopPropagation();
@@ -2541,6 +2547,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.5","ホーム下のカレンダー・ネタ帳の隣に「筋トレ」ボタンを追加しました。今週の回数が右上に出ます。"],
   ["1.22.4","筋トレの人体図を、紺色の体に色分けされた筋肉のイラストに差し替えました。鍛えた筋肉ほど元の色でくっきり光り、日がたつと薄くなります。"],
   ["1.22.3","筋トレの人体図を、筋肉が分かれて描かれたイラストに差し替えました。"],
   ["1.22.2","筋トレの人体図を、いただいたイラストに差し替えました。鍛えた部位がそのイラストの上で光ります。"],
