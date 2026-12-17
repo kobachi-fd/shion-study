@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.18.0";
+var APP_VERSION = "1.18.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -337,7 +337,7 @@ function levelFromXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1; }
 var PLACES = [
   {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:18.5,y:56}, dir:"right"},
   {id:"park", label:"公園", img:"assets/499e473e98.webp", unlock:1, spot:{x:47,y:60}},
-  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:56.2,y:52.3}, dir:"left"},
+  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:58.7,y:53.1}},
   {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:71.5,y:74.5}, dir:"left"},
   {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:31.7,y:50.8}, dir:"right"},
   {id:"riverside", label:"河川敷", img:"assets/35313c8737.webp", unlock:8, spot:{x:43.5,y:66.2}, dir:"back-right", fg:"assets/ae6acbf360.webp"},
@@ -362,7 +362,7 @@ var PLACES = [
     tap:["見て、ウミガメ。ゆっくりでも、ちゃんと前に進んでるでしょう。","エイが通ったわ。……あなたにも見せたかった。"]}
 ];
 /* 週末の夜だけの行き先（金・土の19〜21時） */
-var NIGHT_PLACE={id:"terrace", dir:"left", fg:"assets/ec12ff3491.webp", label:"夜のテラス", img:"assets/a02f196898.webp", unlock:7, ar:"4/3", spot:{x:33,y:50},
+var NIGHT_PLACE={id:"terrace", dir:"right", fg:"assets/ec12ff3491.webp", label:"夜のテラス", img:"assets/a02f196898.webp", unlock:7, ar:"4/3", spot:{x:34.5,y:50},
   lines:["今週もおつかれさま。……夜風が気持ちいいわね。","街の灯り、きれいでしょう。あの中にも、頑張ってる人がたくさんいるのよ。",
     "今週一番頑張った科目、教えて。"],
   tap:["望遠鏡、のぞいてみる？　月がよく見えるわ。","ホットココア、あなたの分もあるわよ。","……たまには、こういう夜もいいわね。"]};
@@ -548,6 +548,7 @@ function currentAction(level){
       else if(dayNo%2){ pose=ANGLED.note[place.dir]; phLines=NOTE_LINES.lines; phTap=NOTE_LINES.tap; label=short+"でノートまとめ"; }
       else pose=ANGLED.read[place.dir];
     }
+    if(place.id==="library" && pi===1){ pose=OUTING_PHASES[2].pose; phLines=OUTING_PHASES[2].lines; phTap=OUTING_PHASES[2].tap; label="図書館で読書"; }
     if(place.id==="library" && h<12) label="図書館で読書";
     if(place.id==="library" && h>=14) label="図書館で仕事";
     return {label:label, pose:pose, kind:"sit", spot:place.spot, idle:"idle-bob", zoom:PLACE_ZOOM[place.id]||1, fg:place.fg,
@@ -2250,6 +2251,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.18.1","図書館のいすは正面を向いているので、シオンも正面向きで座るようにしました（お昼はごはんではなく読書）。夜のテラスは、いすの向きに合わせて右向きに直しました。"],
   ["1.18.0","河川敷では後ろ姿でベンチに座り、背もたれで体が隠れるようにしました。夜のテラスでは、脚がテーブルの向こうに隠れます。図書館はいすの向きに合わせて左向きに、大学のキャンパスはベンチの向きに合わせて右向きにし、ベンチの大きさに合うよう背景を拡大しました。"],
   ["1.17.6","図書館・本屋・大学・プラネタリウムで、シオンがいすの真ん中に座るよう位置を直しました。"],
   ["1.17.5","美術館で、シオンがベンチの座面の真ん中に座るよう位置を直しました。"],
