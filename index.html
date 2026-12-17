@@ -113,6 +113,7 @@ h2.sec:first-child{margin-top:2px}
 .scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100%,calc(100dvh*0.5625));aspect-ratio:9/16}
 .scene>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene>img.fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:4}
 .scene .amb{position:absolute;inset:0;pointer-events:none}
 .scene .theme-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay}
 .deco-img{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:2;height:auto;
@@ -307,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.17.6";
+var APP_VERSION = "1.18.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -336,10 +337,10 @@ function levelFromXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1; }
 var PLACES = [
   {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:18.5,y:56}, dir:"right"},
   {id:"park", label:"公園", img:"assets/499e473e98.webp", unlock:1, spot:{x:47,y:60}},
-  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:54,y:51.5}, dir:"right"},
+  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:56.2,y:52.3}, dir:"left"},
   {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:71.5,y:74.5}, dir:"left"},
-  {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:32,y:53.5}, dir:"left"},
-  {id:"riverside", label:"河川敷", img:"assets/35313c8737.webp", unlock:8, spot:{x:47,y:72.5}, dir:"right"},
+  {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:31.7,y:50.8}, dir:"right"},
+  {id:"riverside", label:"河川敷", img:"assets/35313c8737.webp", unlock:8, spot:{x:43.5,y:66.2}, dir:"back-right", fg:"assets/ae6acbf360.webp"},
   {id:"greenhouse", label:"温室", img:"assets/db596d1a7a.webp", unlock:4, ar:"4/3", spot:{x:26.5,y:46}, dir:"right",
     lines:["花の匂いがすると、頭がすっきりするの。","ここは静かで、ページをめくる音しかしないわ。"],
     tap:["蘭がきれいでしょう。……あなたも、たまには外の空気を吸いなさい。","水の音、落ち着くわね。"]},
@@ -361,12 +362,12 @@ var PLACES = [
     tap:["見て、ウミガメ。ゆっくりでも、ちゃんと前に進んでるでしょう。","エイが通ったわ。……あなたにも見せたかった。"]}
 ];
 /* 週末の夜だけの行き先（金・土の19〜21時） */
-var NIGHT_PLACE={id:"terrace", dir:"left", label:"夜のテラス", img:"assets/a02f196898.webp", unlock:7, ar:"4/3", spot:{x:33,y:50},
+var NIGHT_PLACE={id:"terrace", dir:"left", fg:"assets/ec12ff3491.webp", label:"夜のテラス", img:"assets/a02f196898.webp", unlock:7, ar:"4/3", spot:{x:33,y:50},
   lines:["今週もおつかれさま。……夜風が気持ちいいわね。","街の灯り、きれいでしょう。あの中にも、頑張ってる人がたくさんいるのよ。",
     "今週一番頑張った科目、教えて。"],
   tap:["望遠鏡、のぞいてみる？　月がよく見えるわ。","ホットココア、あなたの分もあるわよ。","……たまには、こういう夜もいいわね。"]};
 /* 背景の拡大率：シオンの大きさに家具の大きさを合わせる（シオンの大きさは変えない） */
-var PLACE_ZOOM={cafe:1.2, park:1.15, library:1.3, bookstore:1.15, campus:1.6, riverside:1.4,
+var PLACE_ZOOM={cafe:1.2, park:1.15, library:1.3, bookstore:1.15, campus:3, riverside:1.4,
   greenhouse:1.3, recordshop:1.1, planetarium:1.5, museum:1.05, aquarium:1.15, terrace:1.1};
 function placeForDate(date, level){
   var pool = PLACES.filter(function(p){ return level>=p.unlock; });
@@ -549,14 +550,14 @@ function currentAction(level){
     }
     if(place.id==="library" && h<12) label="図書館で読書";
     if(place.id==="library" && h>=14) label="図書館で仕事";
-    return {label:label, pose:pose, kind:"sit", spot:place.spot, idle:"idle-bob", zoom:PLACE_ZOOM[place.id]||1,
+    return {label:label, pose:pose, kind:"sit", spot:place.spot, idle:"idle-bob", zoom:PLACE_ZOOM[place.id]||1, fg:place.fg,
       amb:"linear-gradient(180deg,rgba(255,240,210,.10),transparent 55%)",
       lines:phLines.concat(place.lines||[]), tap:phTap.concat(place.tap||[]), sceneImg:place.img, sceneLabel:place.label,
       ar:place.ar, outing:true};
   }
   var dow=now.getDay();
   if((dow===5||dow===6) && h>=19 && h<21 && level>=NIGHT_PLACE.unlock){
-    return {label:"夜のテラスでひと休み", pose:ANGLED.read[NIGHT_PLACE.dir], kind:"sit", spot:NIGHT_PLACE.spot, zoom:PLACE_ZOOM.terrace, idle:"idle-bob",
+    return {label:"夜のテラスでひと休み", pose:ANGLED.read[NIGHT_PLACE.dir], kind:"sit", spot:NIGHT_PLACE.spot, zoom:PLACE_ZOOM.terrace, fg:NIGHT_PLACE.fg, idle:"idle-bob",
       amb:"linear-gradient(180deg,rgba(40,60,140,.12),transparent 55%)",
       lines:NIGHT_PLACE.lines, tap:NIGHT_PLACE.tap, sceneImg:NIGHT_PLACE.img, sceneLabel:NIGHT_PLACE.label, ar:NIGHT_PLACE.ar, outing:true};
   }
@@ -1357,11 +1358,12 @@ function renderHome(){
       '<div class="scene" id="scene" style="aspect-ratio:'+(action.ar||"9/16")+'">'+
         '<img class="bg" src="'+action.sceneImg+'" alt="'+esc(action.sceneLabel)+'">'+
         sceneDecosHtml(action)+
-        '<div class="chibi-shadow" id="chibi-shadow" style="left:'+action.spot.x+'%;top:'+action.spot.y+'%;width:15%;height:2.2%"></div>'+
+        '<div class="chibi-shadow" id="chibi-shadow" style="left:'+action.spot.x+'%;top:'+action.spot.y+'%;width:'+(15/(action.zoom||1))+'%;height:'+(2.2/(action.zoom||1))+'%"></div>'+
         '<div class="chibi '+action.idle+'" id="chibi" style="'+chibiStyle+'" role="button" aria-label="シオンをタップ">'+
           '<img src="'+action.pose+'" alt="ちびシオン" style="'+(isLie?'width:100%;height:auto':'')+'">'+
           (acc&&!isLie?'<span class="acc">'+acc+'</span>':'')+
         '</div>'+
+        (action.fg?'<img class="fg" src="'+action.fg+'" alt="">':'')+
       '</div>'+
       '<div class="curtain" id="curtain"><div class="small">シオンはお出かけ中…</div>'+
         '<div class="dest" id="curtain-dest"></div></div>'+
@@ -2248,6 +2250,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.18.0","河川敷では後ろ姿でベンチに座り、背もたれで体が隠れるようにしました。夜のテラスでは、脚がテーブルの向こうに隠れます。図書館はいすの向きに合わせて左向きに、大学のキャンパスはベンチの向きに合わせて右向きにし、ベンチの大きさに合うよう背景を拡大しました。"],
   ["1.17.6","図書館・本屋・大学・プラネタリウムで、シオンがいすの真ん中に座るよう位置を直しました。"],
   ["1.17.5","美術館で、シオンがベンチの座面の真ん中に座るよう位置を直しました。"],
   ["1.17.3","後ろ姿の切り方を作り直しました。太ももは膝の丸みまで残し、ふくらはぎだけを隠します。スカートやジーンズが削れていたのも直しました。"],
