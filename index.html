@@ -113,6 +113,9 @@ h2.sec:first-child{margin-top:2px}
 .scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100%,calc(100dvh*0.5625));aspect-ratio:9/16}
 .scene>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bodyfig{position:relative;display:inline-block}.bodyfig img{width:100%;height:100%;display:block}
+.bodyfig i{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:screen;opacity:.9;pointer-events:none}
+.bodyfig.click{cursor:pointer}
 .scene>img.fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:4}
 .scene .amb{position:absolute;inset:0;pointer-events:none}
 .scene .theme-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay}
@@ -308,7 +311,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.1";
+var APP_VERSION = "1.22.2";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -474,35 +477,46 @@ function workoutWeekStreak(){
   return n;
 }
 function workoutMonthCount(ym){ return S.workouts.filter(function(d){ return d.slice(0,7)===ym; }).length; }
-/* 部位ごとの表示（ドット絵のT字ポーズ）
-   x:体 r:髪 / c:胸 k:背中 s:肩 a:腕 b:お腹 l:脚 g:お尻(脚に含める)。大文字は少し暗い面 */
-var BODY_FRONT=[".....................xxx.....................", "....................xxxxx....................", "...................xxxxxxx...................", "..................xxxxxxxxx..................", "..................xxxxxxxxx..................", "..................xxxxxxxxx..................", "..................xxxxxxxxx..................", "...................xxxxxxx...................", "....................xxxxx....................", "....................xxxxx....................", "....................xxxxx....................", "....................xxxxx....................", ".............ssssxxxxxxxxxxxssss.............", "xxAAAAAaaaaxsssssxccccxcccxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxccccxcccxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxccccxcccxxssssxaaaaaAAAAAxx", "xxxxxxxxaaaaxsssxcccccxccccxxsssxaaaaxxxxxxxx", "..............sxccccccxcccccxss..............", "...............xccccccxccccccx...............", "...............xxxccccxccccxxx...............", "................xxxxxxxxxxxxx................", "................BBxbbbxbbbxBB................", "................BBxbbbxbbbxBB................", "................BBxxxxxxxxxBB................", "................BBxbbbxbbbxBB................", ".................BxbbbxbbbxB.................", ".................BxxxxxxxxxB.................", ".................BxbbbxbbbxB.................", ".................BxbbbxbbbxB.................", ".................BxxxxxxxxxB.................", ".................BxbbbxbbbxB.................", ".................BxbbbxbbbxB.................", "................xxxxxxxxxxxxx................", "...............xxxxxxxxxxxxxxx...............", "...............xxxxxxxxxxxxxxx...............", "...............xllllllxllllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xllllll.llllllx...............", "...............xlllll...lllllx...............", "...............xxllll...llllxx...............", "................xllll...llllx................", "................xllll...llllx................", "................xllll...llllx................", "................xxlxx...xxlxx................", "................xxxxx...xxxxx................", "................xxxxx...xxxxx................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................LLLLx...xLLLL................", "................xLLxx...xxLLx................", "................xLLxx...xxLLx................", "................xxxxx...xxxxx................", "................xxxxx...xxxxx................", "...............xxxxxxx.xxxxxxx...............", "...............xxxxxxx.xxxxxxx...............", "............................................."];
-var BODY_BACK=[".....................rrr.....................", "....................rrrrr....................", "...................rrrrrrr...................", "..................rrrrrrrrr..................", "..................rrrrrrrrr..................", "..................rrrrrrrrr..................", "..................rrrrrrrrr..................", "...................rrrrrrr...................", "....................rrrrr....................", "....................xxxxx....................", "....................xxxxx....................", "....................xkxkx....................", ".............sssxxkkkkxkkkkxssss.............", "xxAAAAAaaaaxsssssxkkkkxkkkxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxkkkkxkkkxsssssxaaaaaAAAAAxx", "xxAAAAAaaaaxsssssxkkkkxkkkxsssssxaaaaaAAAAAxx", "xxxxxxxxaaaaxsssxxxkkkxkkkxxxsssxaaaaxxxxxxxx", "..............sxkxxxxkxkxxxxxss..............", "...............xkkkxxxxxxxkkkx...............", "...............xkkkkkkxkkkkkkx...............", "................kkkkkkxkkkkkk................", "................kkkkkkxkkkkkk................", "................kkkkkkxkkkkkk................", "................xkkkkkxkkkkkx................", "................xkkkkkxkkkkkx................", ".................kkkkkxkkkkk.................", ".................xkkkkxkkkkx.................", ".................xkkkkxkkkkx.................", ".................xxkkxxxkkxx.................", ".................xxkxKxKxkxx.................", ".................xxKKKxKKKxx.................", ".................xxKKKxKKKxx.................", "................xxKKKKxKKKKxx................", "...............xxxxxxxxxxxxxxx...............", "...............xggggggxggggggx...............", "...............xggggggxggggggx...............", "...............xgggggg.ggggggx...............", "...............xgggggg.ggggggx...............", "...............xxggggg.gggggxx...............", "...............xxggggg.gggggxx...............", "...............xxxxxxx.xxxxxxx...............", "...............xllllll.llllllx...............", "...............xlllll...lllllx...............", "...............xlllll...lllllx...............", "................lllll...lllll................", "................xllll...llllx................", "................xllll...llllx................", "................xxlxx...xxlxx................", "................xxxxx...xxxxx................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................LLLLL...LLLLL................", "................xLLLx...xLLLx................", "................xLLLx...xLLLx................", "................xLLLx...xLLLx................", "................xxxxx...xxxxx................", "................xxxxx...xxxxx................", "...............xxxxxxx.xxxxxxx...............", "...............xxxxxxx.xxxxxxx...............", "............................................."];
-var BODY_PARTS=[{id:"chest",label:"胸",ch:"c"},{id:"back",label:"背中",ch:"k"},{id:"shoulder",label:"肩",ch:"s"},
-  {id:"arm",label:"腕",ch:"a"},{id:"abs",label:"お腹",ch:"b"},{id:"leg",label:"脚",ch:"lg"}];
-function partOfChar(ch){ ch=ch.toLowerCase(); for(var i=0;i<BODY_PARTS.length;i++) if(BODY_PARTS[i].ch.indexOf(ch)>=0) return BODY_PARTS[i].id; return null; }
-function shade(hex,f){ var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
-  return "#"+[r,g,b].map(function(v){ return ("0"+Math.min(255,Math.round(v*f)).toString(16)).slice(-2); }).join(""); }
-function bodySvg(rows,colorOf,cell,clickable){
-  var W=rows[0].length, H=rows.length, out="", CX=(W-1)/2;
-  function at(x,y){ return (y>=0&&y<H&&x>=0&&x<W)?rows[y].charAt(x):"."; }
-  function low(c){ return c.toLowerCase(); }
-  for(var y=-1;y<=H;y++) for(var x=-1;x<=W;x++){
-    var c=at(x,y), col, part=null;
-    if(c==="."){
-      if(at(x-1,y)!=="."||at(x+1,y)!=="."||at(x,y-1)!=="."||at(x,y+1)!==".") col="#05071a"; else continue;
-    }else if(c==="x") col=((x<=1||x>=W-2)&&y>=12&&y<=17)?"#3a456c":"#2c3454";
-    else if(c==="r") col="#161a2c";
-    else{
-      part=partOfChar(c); col=colorOf(part);
-      if(c!==low(c)) col=shade(col,0.85);
-      if(low(at(x,y-1))!==low(c)) col=shade(col,1.22);
-      else if(x<CX&&low(at(x-1,y))!==low(c)) col=shade(col,1.08);
-      else if(x>CX&&low(at(x+1,y))!==low(c)) col=shade(col,0.86);
+/* 部位ごとの表示：人体の絵に、部位ごとの色を重ねる */
+var BODY_VIEWS={"front":{"img":"assets/b60d97c638.webp","size":[543,674],"masks":{"chest":"assets/f6c14e4485.webp","abs":"assets/b438f5e0dc.webp","arm":"assets/7f6dcf6efd.webp","leg":"assets/4c068f84bf.webp","shoulder":"assets/ca595bc95b.webp"},"regions":{"chest":[["p",[[226,122],[316,122],[322,150],[318,182],[290,198],[271,192],[252,198],[224,182],[220,150]]]],"abs":[["p",[[226,198],[316,198],[322,250],[316,300],[300,338],[271,346],[242,338],[226,300],[220,250]]]],"arm":[["p",[[30,118],[200,116],[204,178],[30,174]]],["p",[[512,118],[342,116],[338,178],[512,174]]]],"leg":[["p",[[206,330],[266,345],[266,642],[204,642]]],["p",[[336,330],[276,345],[276,642],[338,642]]]],"shoulder":[["e",[181,113,233,177]],["e",[309,113,361,177]]]}},"back":{"img":"assets/ab39496af5.webp","size":[542,673],"masks":{"back":"assets/e12507a22f.webp","arm":"assets/52d7e0bdcc.webp","leg":"assets/7d58c24444.webp","shoulder":"assets/135548fa2b.webp"},"regions":{"back":[["p",[[240,100],[302,100],[326,122],[332,170],[324,230],[318,275],[271,282],[224,275],[218,230],[210,170],[216,122]]]],"arm":[["p",[[30,118],[200,116],[204,178],[30,174]]],["p",[[511,118],[341,116],[337,178],[511,174]]]],"leg":[["p",[[210,272],[271,282],[268,642],[204,642]]],["p",[[331,272],[270,282],[273,642],[337,642]]]],"shoulder":[["e",[184,113,236,177]],["e",[305,113,357,177]]]}}};
+var BODY_PARTS=[{id:"chest",label:"胸"},{id:"back",label:"背中"},{id:"shoulder",label:"肩"},
+  {id:"arm",label:"腕"},{id:"abs",label:"お腹"},{id:"leg",label:"脚"}];
+var BODY_HIT_ORDER=["shoulder","back","abs","chest","leg","arm"];
+function bodyHit(view,x,y){
+  var V=BODY_VIEWS[view];
+  for(var i=0;i<BODY_HIT_ORDER.length;i++){
+    var shapes=V.regions[BODY_HIT_ORDER[i]]; if(!shapes) continue;
+    for(var k=0;k<shapes.length;k++){
+      var t=shapes[k][0], sh=shapes[k][1];
+      if(t==="e"){ var cx=(sh[0]+sh[2])/2, cy=(sh[1]+sh[3])/2, rx=(sh[2]-sh[0])/2, ry=(sh[3]-sh[1])/2;
+        if(((x-cx)*(x-cx))/(rx*rx)+((y-cy)*(y-cy))/(ry*ry)<=1) return BODY_HIT_ORDER[i]; }
+      else{ var inside=false;
+        for(var a=0,b=sh.length-1;a<sh.length;b=a++){
+          var xa=sh[a][0],ya=sh[a][1],xb=sh[b][0],yb=sh[b][1];
+          if(((ya>y)!==(yb>y))&&(x<(xb-xa)*(y-ya)/(yb-ya)+xa)) inside=!inside; }
+        if(inside) return BODY_HIT_ORDER[i]; }
     }
-    out+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="'+col+'"'+(part&&clickable?' data-bpart="'+part+'"':'')+'/>';
   }
-  return '<svg viewBox="0 0 '+(W+2)+' '+(H+2)+'" width="'+(W+2)*cell+'" height="'+(H+2)*cell+'" shape-rendering="crispEdges" style="display:block'+(clickable?';cursor:pointer':'')+'">'+out+'</svg>';
+  return null;
+}
+function bodyFigHtml(view,colorOf,width,clickable){
+  var V=BODY_VIEWS[view];
+  return '<div class="bodyfig'+(clickable?' click':'')+'" data-view="'+view+'" style="width:'+width+'px;aspect-ratio:'+V.size[0]+'/'+V.size[1]+'">'+
+    '<img src="'+V.img+'" alt="">'+
+    Object.keys(V.masks).map(function(p){ var c=colorOf(p); if(!c) return "";
+      return '<i style="background:'+c+';-webkit-mask-image:url('+V.masks[p]+');mask-image:url('+V.masks[p]+')"></i>'; }).join("")+'</div>';
+}
+function bodyPairHtml(colorOf,width,clickable){
+  return '<div style="display:flex;justify-content:center;gap:6px;align-items:flex-end">'+
+    '<div style="text-align:center">'+bodyFigHtml("front",colorOf,width,clickable)+'<div class="small" style="margin:2px 0 0">前</div></div>'+
+    '<div style="text-align:center">'+bodyFigHtml("back",colorOf,width,clickable)+'<div class="small" style="margin:2px 0 0">後ろ</div></div></div>';
+}
+function bindBodyClicks(root,onPart){
+  $$(".bodyfig.click",root).forEach(function(el){ el.addEventListener("click",function(ev){
+    var r=el.getBoundingClientRect(), V=BODY_VIEWS[el.getAttribute("data-view")];
+    var part=bodyHit(el.getAttribute("data-view"),(ev.clientX-r.left)/r.width*V.size[0],(ev.clientY-r.top)/r.height*V.size[1]);
+    if(part) onPart(part);
+  }); });
 }
 function partLastDate(part){
   var best=null;
@@ -510,27 +524,22 @@ function partLastDate(part){
   return best;
 }
 function partDaysAgo(part){ var d=partLastDate(part); return d?-daysUntil(d):null; }
-var PART_HEAT=[[1,"#ff5a4a","今日・昨日"],[3,"#ff9d3c","2〜3日前"],[7,"#ffd166","4〜7日前"],[99999,"#7f88a3","8日以上前"]];
+var PART_HEAT=[[1,"#ff4a3a","今日・昨日"],[3,"#ff9430","2〜3日前"],[7,"#ffd24a","4〜7日前"],[99999,"#5f6c96","8日以上前"]];
 function partColor(part){
-  var a=partDaysAgo(part); if(a===null) return "#4a5478";
+  var a=partDaysAgo(part); if(a===null) return null;
   for(var i=0;i<PART_HEAT.length;i++) if(a<=PART_HEAT[i][0]) return PART_HEAT[i][1];
-}
-function bodyPairHtml(colorOf,cell,clickable){
-  return '<div style="display:flex;justify-content:center;gap:14px;align-items:flex-end">'+
-    '<div style="text-align:center">'+bodySvg(BODY_FRONT,colorOf,cell,clickable)+'<div class="small">前</div></div>'+
-    '<div style="text-align:center">'+bodySvg(BODY_BACK,colorOf,cell,clickable)+'<div class="small">後ろ</div></div></div>';
 }
 function openWorkoutModal(){
   var t=todayKey(), was=workoutDone(t), sel=(S.workoutParts[t]||[]).slice();
   function draw(){
     var box=$("#wo-body"); if(!box) return;
-    box.innerHTML=bodyPairHtml(function(p){ return sel.indexOf(p)>=0?"#ff5a4a":"#4a5478"; },3,true)+
+    box.innerHTML=bodyPairHtml(function(p){ return sel.indexOf(p)>=0?"#ff4a3a":null; },140,true)+
       '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">'+
       BODY_PARTS.map(function(b){ var on=sel.indexOf(b.id)>=0;
         return '<button class="chip" data-bp="'+b.id+'" style="'+(on?'background:#5a1d18;border-color:#ff5a4a;color:#ffd7d2':'')+'">'+b.label+(on?' ✓':'')+'</button>'; }).join("")+'</div>';
     function tog(id){ var i=sel.indexOf(id); if(i>=0) sel.splice(i,1); else sel.push(id); draw(); }
     $$("[data-bp]",box).forEach(function(el){ el.addEventListener("click",function(){ tog(el.getAttribute("data-bp")); }); });
-    $$("[data-bpart]",box).forEach(function(el){ el.addEventListener("click",function(){ tog(el.getAttribute("data-bpart")); }); });
+    bindBodyClicks(box,tog);
   }
   showModal('<h3 style="margin-top:0">'+(was?"今日の筋トレを直す":"今日はどこを鍛えた？")+'</h3>'+
     '<p class="small" style="margin-top:0">体か下のボタンを押して選んでね（選ばずに記録してもOK）。</p>'+
@@ -573,13 +582,13 @@ function workoutCardHtml(){
       '<div style="flex:1;text-align:center"><div class="small">達成が続いた週</div><div style="font-size:22px;color:var(--gold)">'+workoutWeekStreak()+'週</div></div>'+
       '<div style="flex:1;text-align:center"><div class="small">今月</div><div style="font-size:22px;color:var(--gold)">'+workoutMonthCount(ym)+'日</div></div>'+
       '</div>'+
-    bodyPairHtml(partColor,3,false)+
+    bodyPairHtml(partColor,145,false)+
     '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin:8px 0 4px">'+
       PART_HEAT.map(function(h){ return '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:'+h[1]+';display:inline-block"></i>'+h[2]+'</span>'; }).join("")+
-      '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#4a5478;display:inline-block"></i>まだ</span></div>'+
+      '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#0c2a4e;display:inline-block"></i>まだ</span></div>'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 12px">'+
       BODY_PARTS.map(function(b){ var a=partDaysAgo(b.id);
-        return '<div style="border:2px solid var(--line2);padding:4px 6px;font-size:12px"><span style="color:'+partColor(b.id)+'">■</span> '+b.label+
+        return '<div style="border:2px solid var(--line2);padding:4px 6px;font-size:12px"><span style="color:'+(partColor(b.id)||'#2a4a78')+'">■</span> '+b.label+
           '<div class="small" style="margin:0">'+(a===null?'まだ':a===0?'今日':a+'日前')+'</div></div>'; }).join("")+'</div>'+
     '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:280px;margin:0 auto">'+cells+'</div>'+
     '<button class="px-btn'+(workoutDone(t)?'':' primary')+'" id="wo-toggle" style="width:100%;margin-top:10px">'+(workoutDone(t)?'今日の記録を直す':'今日の筋トレを記録する')+'</button>'+
@@ -2543,6 +2552,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.2","筋トレの人体図を、いただいたイラストに差し替えました。鍛えた部位がそのイラストの上で光ります。"],
   ["1.22.1","筋トレのドット絵を描き直しました（肩・胸・腹筋・背中・脚の筋肉の形がわかるように）。"],
   ["1.22.0","筋トレを部位ごとに記録できるように（胸・背中・肩・腕・お腹・脚）。記録タブにドット絵のT字ポーズを表示し、最近鍛えた部位ほど赤く光ります。しばらく空いている部位はシオンが教えてくれます。"],
   ["1.21.1","筋トレを毎日の連続ではなく「週◯回」の目標で数えるようにしました（記録タブで週1〜7回を選べます。最初は週3回）。休みの日があっても大丈夫で、シオンが声をかけるのは今週の目標が間に合わなくなりそうなときだけです。"],
