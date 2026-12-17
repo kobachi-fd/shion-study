@@ -313,7 +313,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.7";
+var APP_VERSION = "1.22.8";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1671,9 +1671,9 @@ function renderHome(){
         '<span class="sub">集中 '+S.settings.pomoFocus+'分 / 休憩 '+S.settings.pomoRest+'分</span></span>'+
         '<span class="clock">'+ui("clock","x")+'</span></button>'+
       '<div class="menu4">'+
-        '<button data-nav="calendar"><span class="pic"><img src="'+cp('assets/8324aa27a6.webp')+'" alt=""></span><span class="lbl">カレンダー</span></button>'+
-        '<button data-nav="memo"><span class="pic"><img src="'+cp('assets/99b162d2ea.webp')+'" alt=""></span><span class="lbl">ネタ帳</span></button>'+
-        '<button id="home-workout"><span class="pic">'+(WORKOUT_TILE_IMG?'<img src="'+WORKOUT_TILE_IMG+'" alt="">':'')+
+        '<button data-nav="calendar"><span class="pic" style="background:linear-gradient(180deg,rgba(5,10,28,.15),rgba(5,10,28,.45)),url(assets/5a9ef29ac4.webp) center/cover"><img src="'+cp('assets/8324aa27a6.webp')+'" alt=""></span><span class="lbl">カレンダー</span></button>'+
+        '<button data-nav="memo"><span class="pic" style="background:linear-gradient(180deg,rgba(5,10,28,.15),rgba(5,10,28,.45)),url(assets/c8b1284a51.webp) center/cover"><img src="'+cp('assets/99b162d2ea.webp')+'" alt=""></span><span class="lbl">ネタ帳</span></button>'+
+        '<button id="home-workout"><span class="pic" style="background:linear-gradient(180deg,rgba(5,10,28,.15),rgba(5,10,28,.45)),url(assets/d23486a892.webp) center/cover">'+(WORKOUT_TILE_IMG?'<img src="'+WORKOUT_TILE_IMG+'" alt="">':'')+
           '<span class="wo-count">'+(workoutDone(todayKey())?'今日✓ ':'')+workoutThisWeek()+'/'+workoutGoal()+'</span></span><span class="lbl">筋トレ</span></button>'+
       '</div>'+
     '</div>'+
@@ -2548,6 +2548,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.8","ホーム下のボタンに背景をつけました（カレンダーは部屋の机、ネタ帳は図書館、筋トレは公園）。"],
   ["1.22.7","ホーム下のカレンダー・ネタ帳・筋トレのボタンを新しいシオンの絵にして、文字が絵に重ならないよう、絵の下に名前を分けて表示するようにしました。"],
   ["1.22.6","ホーム下の筋トレボタンに、ダンベルを持ったシオンの絵を入れました。"],
   ["1.22.5","ホーム下のカレンダー・ネタ帳の隣に「筋トレ」ボタンを追加しました。今週の回数が右上に出ます。"],
