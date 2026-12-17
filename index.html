@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.17.2";
+var APP_VERSION = "1.17.3";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -401,7 +401,7 @@ var ROOM_ACTIONS = {
     lines:["すやすや……（シオンは寝ています）","……（寝息が聞こえます。起こさないであげましょう）",
       "すう、すう……（いい夢を見ているようです）"],
     tap:["ん……？　……もう少し寝かせて……","……zzz","んん……明日、ちゃんと起こして……"]},
-  work:{label:"仕事中", pose:"assets/779df5a21f.webp", kind:"sit", spot:{x:42.5,y:40},
+  work:{label:"仕事中", pose:"assets/88b34aaaca.webp", kind:"sit", spot:{x:42.5,y:40},
     idle:"idle-bob", amb:"linear-gradient(180deg,rgba(170,205,255,.20),rgba(190,215,255,.06) 60%)",
     lines:["集中して。終わったら、ちゃんと評価するわ。","予定の進み具合、把握してる。……いいペースね。"],
     tap:["何か用？　……手短にね。","見てるわよ。サボってないか、ね。"]}
@@ -518,9 +518,9 @@ var ANGLED={
   note:{left:"assets/23a6e1d5de.webp", right:"assets/3c21d15b67.webp"}
 };
 var BACK={
-  am:{left:"assets/7b39203b64.webp", right:"assets/f777f93c40.webp"},
-  noon:{left:"assets/410d6b82b3.webp", right:"assets/19348bd791.webp"},
-  pm:{left:"assets/26c41b4f63.webp", right:"assets/779df5a21f.webp"}
+  am:{left:"assets/f9fa3a0b43.webp", right:"assets/24726fbc34.webp"},
+  noon:{left:"assets/961132bca3.webp", right:"assets/9d1876fc55.webp"},
+  pm:{left:"assets/61f8ff876a.webp", right:"assets/88b34aaaca.webp"}
 };
 var NOON_TABLET={lines:["お昼休みは、講義動画を少しだけ。あなたも、食べたら少し休んで。","タブレットで判例をちょっと確認。……休憩も大事だけどね。"],
   tap:["何を見てるかって？　……秘密。","お昼、ちゃんと食べた？"]};
@@ -1310,7 +1310,7 @@ function accessoryIconUnused(){
   return acc?acc.acc:null;
 }
 /* 斜め向きの素材は頭が小さめに描かれているので、頭の大きさがそろうように拡大する */
-var POSE_SCALE={"assets/23a6e1d5de.webp": 1.183, "assets/3c21d15b67.webp": 1.183, "assets/dd45299aff.webp": 1.225, "assets/7865c1888f.webp": 1.225, "assets/27338b1d27.webp": 1.289, "assets/31a2772bae.webp": 1.289, "assets/2c18ebf270.webp": 1.167, "assets/e192efb5a9.webp": 1.167, "assets/410d6b82b3.webp": 1.177, "assets/19348bd791.webp": 1.177, "assets/7b39203b64.webp": 0.978, "assets/f777f93c40.webp": 0.978, "assets/26c41b4f63.webp": 1.101, "assets/779df5a21f.webp": 1.101};
+var POSE_SCALE={"assets/23a6e1d5de.webp": 1.183, "assets/3c21d15b67.webp": 1.183, "assets/dd45299aff.webp": 1.225, "assets/7865c1888f.webp": 1.225, "assets/27338b1d27.webp": 1.289, "assets/31a2772bae.webp": 1.289, "assets/2c18ebf270.webp": 1.167, "assets/e192efb5a9.webp": 1.167, "assets/961132bca3.webp": 1.177, "assets/9d1876fc55.webp": 1.177, "assets/f9fa3a0b43.webp": 0.978, "assets/24726fbc34.webp": 0.978, "assets/61f8ff876a.webp": 1.101, "assets/88b34aaaca.webp": 1.101};
 function chibiHeightPct(action,y){
   var standing=0.142+0.00115*y;
   return (action.kind==="sit"?standing*0.84:standing)*100*(POSE_SCALE[action.pose]||1)/(action.zoom||1);
@@ -2248,6 +2248,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.17.3","後ろ姿の切り方を作り直しました。太ももは膝の丸みまで残し、ふくらはぎだけを隠します。スカートやジーンズが削れていたのも直しました。"],
   ["1.17.2","後ろ姿で座るとき、太ももが欠けていたのを直しました。膝から下だけ隠れるようになっています。"],
   ["1.17.1","後ろ姿で座るときに、膝から下が見えないように直しました。"],
   ["1.17.0","奥向きの座りポーズを追加。家では机に向かって仕事、美術館では絵を眺めながら座るように。家のソファでも、テーブルの方を向いて座ります。"],
