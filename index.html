@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.18.2";
+var APP_VERSION = "1.19.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -369,9 +369,16 @@ var NIGHT_PLACE={id:"terrace", dir:"right", fg:"assets/ec12ff3491.webp", label:"
 /* 背景の拡大率：シオンの大きさに家具の大きさを合わせる（シオンの大きさは変えない） */
 var PLACE_ZOOM={cafe:1.2, park:1.15, library:1.3, bookstore:1.15, campus:3, riverside:1.4,
   greenhouse:1.3, recordshop:1.1, planetarium:1.5, museum:1.05, aquarium:1.15, terrace:1.1};
+var OUTDOOR={park:1,campus:1,riverside:1};
+function weatherFor(key){ var w=S.weather; return (w&&w.date===key)?w:null; }
+function weatherKind(w){ if(!w) return ""; if(w.code>=61) return "rain"; if(w.tmax>=33) return "hot"; return ""; }
 function placeForDate(date, level){
   var pool = PLACES.filter(function(p){ return level>=p.unlock; });
   if(!pool.length) pool=[PLACES[0]];
+  if(weatherKind(weatherFor(dateKey(date)))){
+    var inside=pool.filter(function(p){ return !OUTDOOR[p.id]; });
+    if(inside.length) pool=inside;
+  }
   var day = Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
   return pool[((day%pool.length)+pool.length)%pool.length];
 }
@@ -453,8 +460,109 @@ var OUTING_PHASES = [
 })();
 
 /* 状況に合わせたセリフ */
+function fetchWeather(force){
+  var loc=S.settings.weatherLoc;
+  if(!loc||!navigator.onLine) return;
+  if(!force&&weatherFor(todayKey())) return;
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+
+    "&daily=weather_code,temperature_2m_max&timezone=auto&forecast_days=1")
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      var had=weatherFor(todayKey());
+      S.weather={date:todayKey(),code:j.daily.weather_code[0],tmax:j.daily.temperature_2m_max[0]}; save();
+      if(!had&&currentTab==="home"){ homeLine=null; renderHome(); }
+      if(currentTab==="settings") renderSettings();
+    }).catch(function(){});
+}
+/* ---- 休んだ日のあとの反応 ---- */
+function comebackInfo(){
+  var t=todayKey(), dates={}, last=null;
+  S.sessions.forEach(function(s){ dates[s.date]=1; if(s.date<t&&(!last||s.date>last)) last=s.date; });
+  if(!last||dates[t]) return null;
+  var gap=-daysUntil(last)-1;
+  if(gap<1) return null;
+  var run=0, k=last; while(dates[k]){ run++; k=addDays(k,-1); }
+  return {gap:gap, run:run};
+}
+function comebackLine(c){
+  var broke=c.run>=3?"続いてた"+c.run+"日の記録は途切れちゃったけど、また1日目から積めばいいの。":"";
+  if(c.gap===1) return pick(["昨日は来なかったわね。……別に、待ってたわけじゃないけど。","昨日はお休みだったのね。一日くらい、どうってことないわ。"])+
+    (broke||"今日は5分だけでもいいから、一緒にやりましょう。");
+  if(c.gap<7) return c.gap+"日ぶりね。体調、崩してなかった？　……少し心配したんだから。"+(broke||"まずは5分、机に座ってみて。");
+  return "おかえり、{name}。待ってたわ。責めたりしないから、今日はできる分だけでいいの。";
+}
+/* ---- 直近7日の科目の偏り ---- */
+var CORE7=["憲法","行政法","民法","商法","民事訴訟法","刑法","刑事訴訟法"];
+function subjectBias(){
+  var from=addDays(todayKey(),-6), m={}, tot=0;
+  S.sessions.forEach(function(s){ if(s.date>=from){ m[s.subject]=(m[s.subject]||0)+s.minutes; tot+=s.minutes; } });
+  if(tot<180) return null;
+  var top=CORE7.slice().sort(function(a,b){ return (m[b]||0)-(m[a]||0); })[0];
+  var zero=CORE7.filter(function(x){ return !m[x]; }), share=(m[top]||0)/tot;
+  if(share<0.5&&zero.length<4) return null;
+  return {top:top, share:share, zero:zero, total:tot, map:m};
+}
+function biasLine(b){
+  return "この1週間、"+b.top+"が"+Math.round(b.share*100)+"%よ。"+
+    (b.zero.length?b.zero.slice(0,2).join("と")+"は0分。今日はどちらか、少しだけ触っておかない？":"たまにはほかの科目も触ってあげて。");
+}
+function biasCardHtml(){
+  var b=subjectBias(), from=addDays(todayKey(),-6), m={}, tot=0;
+  S.sessions.forEach(function(s){ if(s.date>=from){ m[s.subject]=(m[s.subject]||0)+s.minutes; tot+=s.minutes; } });
+  if(!tot) return "";
+  var max=Math.max.apply(null,CORE7.map(function(x){ return m[x]||0; }).concat([1]));
+  return '<h2 class="sec">直近7日の科目バランス</h2><div class="card px">'+
+    (b?'<div class="warn-box" style="margin-top:0">シオン「'+esc(biasLine(b))+'」</div>':'<p class="small" style="margin-top:0">シオン「いいバランスね。この調子で」</p>')+
+    CORE7.map(function(x){ var v=m[x]||0;
+      return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:6.5em;font-size:13px">'+esc(x)+'</span>'+
+        '<span style="flex:1;height:10px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:'+(v/max*100)+'%;background:'+(v?SUBJ_COLORS[x]:'transparent')+'"></i></span>'+
+        '<span style="width:4.5em;text-align:right;font-size:13px;'+(v?'':'color:var(--pink)')+'">'+(v?fmtMin(v):'0分')+'</span></div>'; }).join("")+'</div>';
+}
+/* ---- 月末のまとめ ---- */
+function monthStats(ym){
+  var days={}, tot=0, subj={};
+  S.sessions.forEach(function(s){ if(s.date.slice(0,7)===ym){ tot+=s.minutes; days[s.date]=(days[s.date]||0)+s.minutes; subj[s.subject]=(subj[s.subject]||0)+s.minutes; } });
+  var keys=Object.keys(days).sort(), best=null, run=0, longest=0, prev=null;
+  keys.forEach(function(k){ if(!best||days[k]>days[best]) best=k; run=(prev&&addDays(prev,1)===k)?run+1:1; longest=Math.max(longest,run); prev=k; });
+  var top=Object.keys(subj).sort(function(a,b){ return subj[b]-subj[a]; })[0];
+  return {days:keys.length, total:tot, best:best, bestMin:best?days[best]:0, top:top, topMin:top?subj[top]:0, longest:longest,
+    zero:CORE7.filter(function(x){ return !subj[x]; })};
+}
+function prevMonthOf(ym){ var d=new Date(ym+"-01T00:00:00"); d.setMonth(d.getMonth()-1); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+function monthlyText(ym){
+  var st=monthStats(ym), pv=monthStats(prevMonthOf(ym)), mo=+ym.slice(5);
+  var t="{name}へ。\n"+mo+"月の記録をまとめておいたわ。\n\n"+
+    "・勉強した日："+st.days+"日\n・合計："+fmtMin(st.total)+"\n"+
+    (st.best?"・いちばん頑張った日："+(+st.best.slice(5,7))+"月"+(+st.best.slice(8))+"日（"+fmtMin(st.bestMin)+"）\n":"")+
+    (st.top?"・いちばん多かった科目："+st.top+"（"+fmtMin(st.topMin)+"）\n":"")+
+    "・いちばん長い連続："+st.longest+"日\n\n";
+  if(pv.total){ var diff=st.total-pv.total;
+    t+=diff>=0?"先月より"+fmtMin(diff)+"多いの。ちゃんと伸びてるわ。\n":"先月より"+fmtMin(-diff)+"少なかったわね。そういう月もあるわ。\n"; }
+  if(st.zero.length&&st.zero.length<7) t+=st.zero.join("・")+"は、この月は手つかずだったわ。来月はどこかで触ってあげて。\n";
+  t+=st.days>=20?"毎日のように机に向かうあなたを見てたわ。……誇らしかった。\n":st.days>=8?"いいペースよ。この調子で、来月も一緒に。\n":"忙しい月だったのね。来月は、少しずつ取り戻しましょう。\n";
+  t+="\n月が変わったら、記録の書き出しもしておいてね。\n― シオン";
+  return t.split("{name}").join(userName());
+}
+function deliverMonthly(){
+  var ym=prevMonthOf(todayKey().slice(0,7));
+  if(S.monthly.some(function(m){ return m.month===ym; })) return null;
+  if(!monthStats(ym).days) return null;
+  var m={month:ym,date:todayKey(),unread:true}; S.monthly.push(m); save(); return m;
+}
+function openMonthly(ym){
+  S.monthly.forEach(function(m){ if(m.month===ym) m.unread=false; }); save();
+  showModal('<div style="text-align:center">'+uiBig("letter",48)+'<h3>'+(+ym.slice(5))+'月のまとめ</h3><p class="small">'+ym.slice(0,4)+'年</p></div>'+
+    '<p style="white-space:pre-wrap;line-height:1.9">'+esc(monthlyText(ym))+'</p>'+
+    '<button class="px-btn primary" data-close style="width:100%">読んだ</button>');
+  $$("[data-close]",$("#modal")).forEach(function(b){ b.addEventListener("click",function(){ renderAll(); }); });
+}
 function contextLines(){
   var p=progress(), out=[], now=new Date(), h=now.getHours(), dow=now.getDay();
+  var cb=comebackInfo(); if(cb&&p.todayMinutes===0) out.push(comebackLine(cb));
+  var bias=subjectBias(); if(bias){ out.push(biasLine(bias)); out.push(biasLine(bias)); }
+  var wk=weatherKind(weatherFor(todayKey()));
+  if(wk==="rain"&&h<12) out.push("今日は雨みたい。出かけるなら、傘を忘れないで。");
+  if(wk==="hot") out.push("今日は暑くなるみたい。こまめに水を飲んでね。");
   var g=S.settings.dailyGoal||0;
   if(p.todayMinutes===0&&h>=12) out.push("今日はまだ記録がないわね。5分だけでもいいから、始めましょう。","……今日の分、まだよね？　待ってるわよ。");
   if(p.todayMinutes>0&&g>0&&p.todayMinutes<g) out.push("今日の目標まで、あと"+fmtMin(g-p.todayMinutes)+"。いけるわ。");
@@ -551,6 +659,9 @@ function currentAction(level){
     if(place.id==="library" && pi===1){ pose=OUTING_PHASES[2].pose; phLines=OUTING_PHASES[2].lines; phTap=OUTING_PHASES[2].tap; label="図書館で読書"; }
     if(place.id==="library" && h<12) label="図書館で読書";
     if(place.id==="library" && h>=14) label="図書館で仕事";
+    var wk=weatherKind(weatherFor(todayKey()));
+    if(wk==="rain") phLines=phLines.concat(["外は雨。だから今日は屋内にしたの。あなたも濡れないようにね。","雨の音って、集中できる気がしない？"]);
+    if(wk==="hot") phLines=phLines.concat(["外は暑すぎるから、涼しいところに避難してきたわ。水分、とってる？"]);
     return {label:label, pose:pose, kind:"sit", spot:place.spot, idle:"idle-bob", zoom:PLACE_ZOOM[place.id]||1, fg:place.fg, flip:place.flip,
       amb:"linear-gradient(180deg,rgba(255,240,210,.10),transparent 55%)",
       lines:phLines.concat(place.lines||[]), tap:phTap.concat(place.tap||[]), sceneImg:place.img, sceneLabel:place.label,
@@ -683,7 +794,7 @@ function affinityOf(level){
 }
 function hearts(rank){ var n=Math.min(10,rank); return "♥".repeat(n)+"♡".repeat(10-n); }
 function letterText(a){ return a.letter.split("{name}").join(userName()); }
-function unreadLetters(){ return S.letters.filter(function(l){ return l.unread; }); }
+function unreadLetters(){ return S.letters.filter(function(l){ return l.unread; }).concat((S.monthly||[]).filter(function(m){ return m.unread; })); }
 /* 今のレベルまでの手紙で、まだ届いていないものを届ける */
 function deliverLetters(){
   var lv=progress().level, got={}, fresh=[];
@@ -908,10 +1019,10 @@ function defaultState(){
     gachaCount:0, gachaPity:0, pomoCount:0, pomoMinutes:0,
     visitDates:[], bonusXp:0, lastBonusDate:null,
     settings:{exam2027:"",exam2028:"",dailyGoal:0,pomoFocus:25,pomoRest:5,theme:"",accessory:"",
-      pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false},
+      pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false,comebackDate:"",weatherLoc:null},
     plan:{targetHours:1000},
     seenBadges:[], weeklySeen:"", letterCount:0, coffeeCount:0,
-    subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[]
+    subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[], monthly:[], weather:null
   };
 }
 var S = defaultState();
@@ -1123,12 +1234,12 @@ function checkLevelUp(beforeLevel){
   return false;
 }
 function recordStudy(subject,minutes,source){
-  var before=progress().level;
+  var before=progress().level, cbr=comebackInfo();
   S.sessions.push({id:uid(),date:todayKey(),subject:subject,
     minutes:minutes,source:source||"manual",hour:new Date().getHours()});
   save();
   var p=progress();
-  toast("シオン「"+pick(PRAISE[p.tier])+"」 +"+(minutes*(source==="pomodoro"?3:2))+"XP");
+  toast("シオン「"+(cbr?"……戻ってきてくれて、うれしいわ。今日の一歩、ちゃんと見てたから":pick(PRAISE[p.tier]))+"」 +"+(minutes*(source==="pomodoro"?3:2))+"XP");
   if(!checkLevelUp(before)) checkNewBadges();
   renderAll();
 }
@@ -1347,7 +1458,12 @@ function positionScene(action){
 function renderHome(){
   var p=progress(), action=currentAction(p.level);
   var season=seasonForDate(new Date());
-  if(!homeLine) homeLine=chooseLine(action,"idle");
+  if(!homeLine){
+    var cbi=comebackInfo();
+    if(cbi&&S.settings.comebackDate!==todayKey()&&!action.sleep&&action.kind!=="lie"){
+      S.settings.comebackDate=todayKey(); save(); homeLine=fillName(comebackLine(cbi));
+    } else homeLine=chooseLine(action,"idle");
+  }
   var todayHtml=homeTodayHtml(p);
   var acc=accessoryIcon();
   var isLie=action.kind==="lie";
@@ -2056,7 +2172,7 @@ function renderRecords(){
   var themes=owned.filter(function(i){return i.kind==="theme";});
   var accs=owned.filter(function(i){return i.kind==="accessory";});
   $("#view-records").innerHTML=topbar("記録")+
-    '<div class="scroll">'+
+    '<div class="scroll">'+biasCardHtml()+
     '<div class="card px"><div class="row">'+
       '<img src="assets/9e2c235d4e.webp" alt="" style="width:56px;height:56px;object-fit:cover;object-position:top;border:3px solid var(--line)">'+
       '<div class="grow"><div style="font-size:22px;color:var(--gold)">Lv.'+p.level+'　'+esc(titleForLevel(p.level))+'</div>'+
@@ -2149,7 +2265,12 @@ function renderShion(){
     deliverLetters();
     var af=affinityOf(progress().level);
     var got={}; S.letters.forEach(function(l){ got[l.lv]=l; });
-    body='<div class="card px" style="text-align:center"><div class="small">シオンとの親密度</div>'+
+    var mons=(S.monthly||[]).slice().reverse();
+    body=(mons.length?'<h2 class="sec" style="margin-top:0">月末のまとめ</h2>'+mons.map(function(m){
+        return '<div class="item px" data-month="'+m.month+'" style="cursor:pointer"><div class="ic">'+ui("letter","item-img")+'</div><div class="grow">'+
+          '<div class="nm">'+(+m.month.slice(5))+'月のまとめ'+(m.unread?' <span style="color:var(--pink);font-size:12px">NEW</span>':'')+'</div>'+
+          '<div class="ds">'+m.month.slice(0,4)+'年</div></div><span class="chip">読む</span></div>'; }).join("")+'<h2 class="sec">親密度の手紙</h2>':'')+
+      '<div class="card px" style="text-align:center"><div class="small">シオンとの親密度</div>'+
       '<div style="font-size:22px;color:var(--pink);margin:4px 0">'+esc(af.cur.name)+'</div>'+
       '<div style="color:var(--pink);letter-spacing:.12em">'+hearts(af.rank)+'</div>'+
       '<p class="small" style="margin:6px 0 0">'+(af.next?'Lv.'+af.next.lv+'で「'+esc(af.next.name)+'」に。次の手紙が届きます。':'すべての手紙が届きました。')+'</p></div>'+
@@ -2195,6 +2316,7 @@ function renderShion(){
       }).join("")+'</div>'+body+'</div>'+tabsHtml();
   bindNav($("#view-shion"));
   $$("[data-letter]").forEach(function(el){ el.addEventListener("click",function(){ openLetter(+el.getAttribute("data-letter")); }); });
+  $$("[data-month]").forEach(function(el){ el.addEventListener("click",function(){ openMonthly(el.getAttribute("data-month")); }); });
   $$("#shion-seg button").forEach(function(b){ b.addEventListener("click",function(){
     shionSection=b.getAttribute("data-sec"); renderShion(); }); });
   var planSave=$("#plan-save");
@@ -2251,6 +2373,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.19.0","勉強を休んだ翌日にシオンが反応するように（記録をつけると「おかえり」）。直近7日の科目の偏りをシオンが指摘し、記録タブに科目バランスを表示。月が変わると先月のまとめが手紙で届くように。⚙設定で現在地の天気と連動でき、雨や猛暑の日はシオンが屋内に出かけます。記録がブラウザに勝手に消されないよう保護を申請するようにしました。"],
   ["1.18.2","図書館で、シオンの体がいすと同じ向き（左下）を向くように左右を反転しました。"],
   ["1.18.1","図書館のいすは正面を向いているので、シオンも正面向きで座るようにしました（お昼はごはんではなく読書）。夜のテラスは、いすの向きに合わせて右向きに直しました。"],
   ["1.18.0","河川敷では後ろ姿でベンチに座り、背もたれで体が隠れるようにしました。夜のテラスでは、脚がテーブルの向こうに隠れます。図書館はいすの向きに合わせて左向きに、大学のキャンパスはベンチの向きに合わせて右向きにし、ベンチの大きさに合うよう背景を拡大しました。"],
@@ -2298,8 +2421,18 @@ function renderSettings(){
       '<button class="px-btn primary" id="set-save" style="width:100%;margin-top:16px">設定を保存</button>'+
     '</div>'+
     notifySettingsHtml()+
+    '<h2 class="sec">天気</h2><div class="card px">'+
+      (S.settings.weatherLoc?
+        '<p style="margin-top:0">天気に合わせて、雨の日や猛暑日はシオンが屋内に出かけます。</p>'+
+        '<p class="small">'+(weatherFor(todayKey())?'今日：'+(weatherKind(weatherFor(todayKey()))==="rain"?'雨':weatherKind(weatherFor(todayKey()))==="hot"?'猛暑':'外出日和')+'（最高'+Math.round(weatherFor(todayKey()).tmax)+'℃）':'今日の天気はまだ取得していません（ネットにつながると取得します）')+'</p>'+
+        '<button class="px-btn" id="weather-off" style="width:100%">天気との連動をやめる</button>'
+       :'<p style="margin-top:0">現在地の天気に合わせて、雨の日や猛暑日はシオンが屋内に出かけるようにできます。</p>'+
+        '<p class="small">位置は約10km単位に丸めてこのスマホに保存し、天気の取得（Open-Meteo）にだけ使います。</p>'+
+        '<button class="px-btn primary" id="weather-on" style="width:100%">現在地の天気に合わせる</button>')+
+    '</div>'+
     '<h2 class="sec">データ</h2><div class="card px">'+
       backupStatusHtml()+
+      '<p class="small" style="margin-top:0">'+(storagePersisted?'記録の保護：オン（スマホの空き容量が減っても、自動では消されません）':'記録の保護：未設定（空き容量が少ないと、ブラウザが自動で消すことがあります）')+'</p>'+
       (canShareFile()?'<button class="px-btn gold" id="share-json" style="width:100%;margin-bottom:10px">📤 記録を共有して保存（Googleドライブなど）</button>':'')+
       '<div class="grid2">'+
         '<button class="px-btn" id="export-json">記録を書き出す</button>'+
@@ -2333,6 +2466,16 @@ function renderSettings(){
       .then(function(){ markBackup(); }).catch(function(){});
   });
   bindNotifySettings();
+  var won=$("#weather-on");
+  if(won) won.addEventListener("click",function(){
+    if(!navigator.geolocation){ toast("この端末では位置情報が使えません"); return; }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      S.settings.weatherLoc={lat:Math.round(pos.coords.latitude*10)/10, lon:Math.round(pos.coords.longitude*10)/10};
+      S.weather=null; save(); toast("シオン「天気、見ておくわね」"); fetchWeather(true); renderSettings();
+    },function(){ toast("位置情報を使えませんでした。ブラウザの設定で許可してください"); },{timeout:15000,maximumAge:3600000});
+  });
+  var woff=$("#weather-off");
+  if(woff) woff.addEventListener("click",function(){ S.settings.weatherLoc=null; S.weather=null; save(); homeLine=null; renderSettings(); });
   $("#import-json-btn").addEventListener("click",function(){ $("#import-json").click(); });
   $("#import-json").addEventListener("change",function(e){
     var f=e.target.files[0]; if(!f) return;
@@ -2774,6 +2917,13 @@ if("serviceWorker" in navigator){
 }
 writeMeta();
 setTimeout(preloadSounds,1500);
+var storagePersisted=false;
+if(navigator.storage&&navigator.storage.persist){
+  navigator.storage.persisted().then(function(p){ return p||navigator.storage.persist(); })
+    .then(function(p){ storagePersisted=!!p; if(currentTab==="settings") renderSettings(); }).catch(function(){});
+}
+fetchWeather();
+window.addEventListener("online",function(){ fetchWeather(); });
 function deliverOnStartup(){
   var fresh=deliverLetters();
   if(!fresh.length) return false;
@@ -2800,8 +2950,16 @@ setTimeout(function(){
   var t=todayKey();
   if(!$("#overlay").classList.contains("on")&&askNameOnce()) return;
   if(deliverOnStartup()) return;
+  var mon=deliverMonthly();
+  if(mon&&!$("#overlay").classList.contains("on")){
+    showModal('<div style="text-align:center">'+uiBig("letter",56)+'<h3>シオンから'+(+mon.month.slice(5))+'月のまとめが届いたわ</h3>'+
+      '<button class="px-btn primary" id="month-open" style="width:100%">読む</button>'+
+      '<button class="px-btn" data-close style="width:100%;margin-top:8px">あとで読む</button></div>');
+    $("#month-open").addEventListener("click",function(){ openMonthly(mon.month); });
+    renderAll(); return;
+  }
   if(S.settings.seenVersion!==APP_VERSION&&S.visitDates.length>1){
-    toast("シオン「アプリが v"+APP_VERSION+" になったわ。タイマーに環境音をつけたの。イヤホンで試してみて」");
+    toast("シオン「アプリが v"+APP_VERSION+" になったわ。休んだ日のあとや、科目の偏り、月末のまとめも見てあげる」");
   }
   if(S.settings.seenVersion!==APP_VERSION){ S.settings.seenVersion=APP_VERSION; save(); return; }
   var d=backupDaysAgo();
