@@ -333,7 +333,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.23.2";
+var APP_VERSION = "1.24.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -572,6 +572,7 @@ function openWorkoutModal(){
         pick(["体を動かすと、頭もすっきりするのよ","ストレッチも忘れずにね","明日はその筋肉を休ませてあげて"])+"（今週"+c+"/"+g+"回）")+"」");
     } else toast("シオン「直しておいたわ」");
     renderAll();
+    setTimeout(function(){ checkNewBadges(); },600);
   });
   var u=$("#wo-undo");
   if(u) u.addEventListener("click",function(){
@@ -1012,7 +1013,7 @@ var TIER_COLORS = {bronze:"#e09a5a",silver:"#c9d6e8",gold:"#ffd75e",platinum:"#7
 var BADGE_CATS = [
   {id:"level",label:"レベル"},{id:"study",label:"累計・記録"},{id:"streak",label:"連続・ログイン"},
   {id:"timer",label:"ポモドーロ・集中"},{id:"daily",label:"1日・週間・月間"},{id:"subject",label:"科目"},
-  {id:"time",label:"時間帯"},{id:"goal",label:"目標・試験"},{id:"memo",label:"メモ・ネタ帳"},
+  {id:"time",label:"時間帯"},{id:"goal",label:"目標・試験"},{id:"memo",label:"メモ・ネタ帳"},{id:"workout",label:"筋トレ"},
   {id:"calendar",label:"カレンダー"},{id:"prep",label:"短答・論文・復習"},{id:"shion",label:"シオン"}
 ];
 function tierOf(i,n){ return ["bronze","silver","gold","platinum","diamond"][Math.min(4,Math.floor(i/Math.max(1,n)*5))]; }
@@ -1124,6 +1125,26 @@ function buildBadgeDefs(){
     [10,"投稿10件","ネタを10件投稿済みにする"],[25,"投稿25件","ネタを25件投稿済みにする"],
     [50,"投稿50件","ネタを50件投稿済みにする"]]);
   for(var ui=usedStart;ui<defs.length;ui++){ defs[ui].metric="noteUsed"; defs[ui].id="noteused-"+(ui-usedStart); }
+  series("workout","💪","日",null,[[1,"はじめての筋トレ","筋トレを1日記録する"],[5,"体が目覚める","筋トレを5日記録する"],
+    [10,"筋トレ10日","筋トレを10日記録する"],[20,"習慣の芽","筋トレを20日記録する"],[30,"筋トレ30日","筋トレを30日記録する"],
+    [50,"鍛錬の日々","筋トレを50日記録する"],[100,"百日の鍛錬","筋トレを100日記録する"],[200,"鋼の体","筋トレを200日記録する"],
+    [300,"不屈の肉体","筋トレを300日記録する"]]);
+  var woStart=defs.length;
+  series("workout","🔥","週",null,[[1,"目標達成","週の筋トレ目標を1回達成する"],[2,"2週連続","週の目標を2週続けて達成する"],
+    [4,"1か月続いた","週の目標を4週続けて達成する"],[8,"2か月の継続","週の目標を8週続けて達成する"],
+    [12,"3か月の継続","週の目標を12週続けて達成する"],[26,"半年の継続","週の目標を26週続けて達成する"],
+    [52,"1年の継続","週の目標を52週続けて達成する"]]);
+  for(var wi=woStart;wi<defs.length;wi++){ defs[wi].metric="woWeekStreak"; defs[wi].id="woweek-"+(wi-woStart); }
+  woStart=defs.length;
+  series("workout","🦾","部位",null,[[3,"3部位","3つの部位を鍛える"],[6,"全身制覇","6つの部位をすべて鍛える"]]);
+  for(var wi2=woStart;wi2<defs.length;wi2++){ defs[wi2].metric="woParts"; defs[wi2].id="woparts-"+(wi2-woStart); }
+  woStart=defs.length;
+  series("workout","🏋️","回",null,[[1,"全身の日","1日で4部位以上を鍛える"],[5,"全身の日5回","1日で4部位以上を5回鍛える"],
+    [20,"全身の日20回","1日で4部位以上を20回鍛える"]]);
+  for(var wi3=woStart;wi3<defs.length;wi3++){ defs[wi3].metric="woFull"; defs[wi3].id="wofull-"+(wi3-woStart); }
+  woStart=defs.length;
+  series("workout","📅","日",null,[[8,"月8日","1か月に8日筋トレする"],[12,"月12日","1か月に12日筋トレする"],[20,"月20日","1か月に20日筋トレする"]]);
+  for(var wi4=woStart;wi4<defs.length;wi4++){ defs[wi4].metric="woBestMonth"; defs[wi4].id="womonth-"+(wi4-woStart); }
   series("calendar","📆","件",null,[[1,"最初の予定","予定を1件登録する"],[5,"予定5件","予定を5件登録する"],
     [10,"予定10件","予定を10件登録する"],[25,"予定25件","予定を25件登録する"],
     [50,"予定50件","予定を50件登録する"],[100,"予定百件","予定を100件登録する"]]);
@@ -1358,6 +1379,16 @@ function badgeMetrics(p){
     studyDays:Object.keys(byDate).length
   };
   SUBJECTS.forEach(function(s){ m["subj:"+s]=subjMin[s]||0; });
+  /* 筋トレ */
+  var wo=S.workouts||[], wp=S.workoutParts||{}, partSet={}, full=0, mon={}, wks={};
+  m.workout=wo.length;
+  wo.forEach(function(d){ mon[d.slice(0,7)]=(mon[d.slice(0,7)]||0)+1; wks[weekStartOf(d)]=(wks[weekStartOf(d)]||0)+1; });
+  for(var dk in wp){ (wp[dk]||[]).forEach(function(x){ partSet[x]=1; }); if((wp[dk]||[]).length>=4) full++; }
+  m.woParts=Object.keys(partSet).length; m.woFull=full; m.woBestMonth=maxVal(mon);
+  var g=workoutGoal(), best=0, run=0, ks=Object.keys(wks).sort();
+  if(ks.length){ for(var w=ks[0]; w<=weekStartOf(todayKey()); w=addDays(w,7)){
+    if((wks[w]||0)>=g){ run++; if(run>best) best=run; } else if(w!==weekStartOf(todayKey())) run=0; } }
+  m.woWeekStreak=best;
   return m;
 }
 /* ショップ・ガチャ・星のかけらは廃止。その実績は、取ったものだけ獲得済みとして残す */
@@ -2602,6 +2633,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.24.0","筋トレの実績を追加しました（記録した日数、週の目標の連続達成、鍛えた部位、全身の日、1か月の日数）。シオン画面の実績から見られます。"],
   ["1.23.2","記録タブの筋トレの表を、日付入りの月ごとのカレンダーにしました（◀▶で前の月も見られます）。"],
   ["1.23.1","ポモドーロボタンのシオンの顔がボタン内にちゃんと収まるよう位置を直しました。"],
   ["1.23.0","ホームのポモドーロボタンを作り直しました。作業するシオンのアニメーションが流れ、集中中・休憩中の状態も表示します。"],
