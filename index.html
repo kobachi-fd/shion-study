@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.21.1";
+var APP_VERSION = "1.22.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -474,23 +474,129 @@ function workoutWeekStreak(){
   return n;
 }
 function workoutMonthCount(ym){ return S.workouts.filter(function(d){ return d.slice(0,7)===ym; }).length; }
-function toggleWorkout(){
-  var t=todayKey();
-  if(workoutDone(t)){
-    showModal('<h3>今日の筋トレを取り消す？</h3><p class="small">押しまちがえたときだけ取り消してね。</p>'+
-      '<div style="display:flex;gap:8px"><button class="px-btn" data-close style="flex:1">そのまま</button>'+
-      '<button class="px-btn primary" id="wo-undo" style="flex:1">取り消す</button></div>');
-    $("#wo-undo").addEventListener("click",function(){
-      S.workouts=S.workouts.filter(function(d){ return d!==t; }); save(); closeModal(); renderAll(); });
-    return;
+/* 部位ごとの表示（ドット絵のT字ポーズ）
+   h:肌 r:髪 n:首 p:パンツ / c:胸 k:背中 s:肩 a:腕 b:お腹 l:脚 g:お尻(脚に含める) */
+var BODY_FRONT=[
+".........rrrrr.........",
+"........rhhhhhr........",
+"........hhhhhhh........",
+"........hhhhhhh........",
+".........hhhhh.........",
+"..........nnn..........",
+"haaaaasssccccc"+"sssaaaaah",
+"hAAAAA.Sccccccc"+"S.AAAAAh",
+".......ccccCcccc.......",
+".......CCCCcCCCC.......",
+".......bbbbBbbbb.......",
+"........bbbBbbb........",
+"........BBBBBBB........",
+"........bbbBbbb........",
+"........ppppppp........",
+"........llL.Lll........",
+"........llL.Lll........",
+"........llL.Lll........",
+"........LLL.LLL........",
+"........llL.Lll........",
+"........llL.Lll........",
+"........hhh.hhh........"];
+var BODY_BACK=[
+".........rrrrr.........",
+"........rrrrrrr........",
+"........rrrrrrr........",
+"........rrrrrrr........",
+".........rrrrr.........",
+"..........nnn..........",
+"haaaaassskkkkk"+"sssaaaaah",
+"hAAAAA.SkkkKkkk"+"S.AAAAAh",
+".......kkkkKkkkk.......",
+".......KkkkKkkkK.......",
+".......kKkkKkkKk.......",
+"........kkkKkkk........",
+"........kkkKkkk........",
+"........ggggggg........",
+"........gggGggg........",
+"........llL.Lll........",
+"........llL.Lll........",
+"........LLL.LLL........",
+"........llL.Lll........",
+"........llL.Lll........",
+"........hhh.hhh........"];
+var BODY_PARTS=[{id:"chest",label:"胸",ch:"c"},{id:"back",label:"背中",ch:"k"},{id:"shoulder",label:"肩",ch:"s"},
+  {id:"arm",label:"腕",ch:"a"},{id:"abs",label:"お腹",ch:"b"},{id:"leg",label:"脚",ch:"lg"}];
+function partOfChar(ch){ ch=ch.toLowerCase(); for(var i=0;i<BODY_PARTS.length;i++) if(BODY_PARTS[i].ch.indexOf(ch)>=0) return BODY_PARTS[i].id; return null; }
+function shade(hex,f){ var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  return "#"+[r,g,b].map(function(v){ return ("0"+Math.round(v*f).toString(16)).slice(-2); }).join(""); }
+var BODY_FIXED={h:"#f3c9a8",r:"#1b1f33",n:"#e8b996",p:"#39456b"};
+function bodySvg(rows,colorOf,cell,clickable){
+  var W=rows[0].length, H=rows.length, out="", fill="";
+  function at(x,y){ return (y>=0&&y<H&&x>=0&&x<W)?rows[y].charAt(x):"."; }
+  for(var y=-1;y<=H;y++) for(var x=-1;x<=W;x++){
+    var c=at(x,y);
+    if(c==="."){
+      if(at(x-1,y)!=="."||at(x+1,y)!=="."||at(x,y-1)!=="."||at(x,y+1)!==".")
+        out+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="#060a18"/>';
+      continue;
+    }
+    var part=partOfChar(c), col=part?colorOf(part):BODY_FIXED[c];
+    if(part&&c!==c.toLowerCase()) col=shade(col,0.78);
+    fill+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="'+col+'"'+(part&&clickable?' data-bpart="'+part+'"':'')+'/>';
   }
-  S.workouts.push(t); S.workouts.sort(); save();
-  var c=workoutThisWeek(), g=workoutGoal(), ws=workoutWeekStreak();
-  toast("シオン「"+(c===g?"今週の筋トレ、"+g+"回達成ね。"+(ws>=2?ws+"週続けて達成……ちゃんと習慣になってるわ":"あとはしっかり休むのも筋トレのうちよ"):
-    c>g?"今週"+c+"回目？　頑張りすぎないでね。休むのも大事よ":
-    pick(["筋トレおつかれさま。体を動かすと、頭もすっきりするのよ","おつかれさま。ストレッチも忘れずにね","えらいわ。明日は筋肉を休ませてあげて"])+"（今週"+c+"/"+g+"回）")+"」");
-  renderAll();
+  return '<svg viewBox="0 0 '+(W+2)+' '+(H+2)+'" width="'+(W+2)*cell+'" height="'+(H+2)*cell+'" shape-rendering="crispEdges" style="display:block'+(clickable?';cursor:pointer':'')+'">'+out+fill+'</svg>';
 }
+function partLastDate(part){
+  var best=null;
+  for(var d in S.workoutParts){ if((S.workoutParts[d]||[]).indexOf(part)>=0&&(!best||d>best)) best=d; }
+  return best;
+}
+function partDaysAgo(part){ var d=partLastDate(part); return d?-daysUntil(d):null; }
+var PART_HEAT=[[1,"#ff5a4a","今日・昨日"],[3,"#ff9d3c","2〜3日前"],[7,"#ffd166","4〜7日前"],[99999,"#7f88a3","8日以上前"]];
+function partColor(part){
+  var a=partDaysAgo(part); if(a===null) return "#3b4260";
+  for(var i=0;i<PART_HEAT.length;i++) if(a<=PART_HEAT[i][0]) return PART_HEAT[i][1];
+}
+function bodyPairHtml(colorOf,cell,clickable){
+  return '<div style="display:flex;justify-content:center;gap:14px;align-items:flex-end">'+
+    '<div style="text-align:center">'+bodySvg(BODY_FRONT,colorOf,cell,clickable)+'<div class="small">前</div></div>'+
+    '<div style="text-align:center">'+bodySvg(BODY_BACK,colorOf,cell,clickable)+'<div class="small">後ろ</div></div></div>';
+}
+function openWorkoutModal(){
+  var t=todayKey(), was=workoutDone(t), sel=(S.workoutParts[t]||[]).slice();
+  function draw(){
+    var box=$("#wo-body"); if(!box) return;
+    box.innerHTML=bodyPairHtml(function(p){ return sel.indexOf(p)>=0?"#ff5a4a":"#56607e"; },6,true)+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">'+
+      BODY_PARTS.map(function(b){ var on=sel.indexOf(b.id)>=0;
+        return '<button class="chip" data-bp="'+b.id+'" style="'+(on?'background:#5a1d18;border-color:#ff5a4a;color:#ffd7d2':'')+'">'+b.label+(on?' ✓':'')+'</button>'; }).join("")+'</div>';
+    function tog(id){ var i=sel.indexOf(id); if(i>=0) sel.splice(i,1); else sel.push(id); draw(); }
+    $$("[data-bp]",box).forEach(function(el){ el.addEventListener("click",function(){ tog(el.getAttribute("data-bp")); }); });
+    $$("[data-bpart]",box).forEach(function(el){ el.addEventListener("click",function(){ tog(el.getAttribute("data-bpart")); }); });
+  }
+  showModal('<h3 style="margin-top:0">'+(was?"今日の筋トレを直す":"今日はどこを鍛えた？")+'</h3>'+
+    '<p class="small" style="margin-top:0">体か下のボタンを押して選んでね（選ばずに記録してもOK）。</p>'+
+    '<div id="wo-body"></div>'+
+    '<button class="px-btn primary" id="wo-save" style="width:100%;margin-top:12px">'+(was?"この内容で直す":"記録する")+'</button>'+
+    (was?'<button class="px-btn" id="wo-undo" style="width:100%;margin-top:8px">今日の記録を取り消す</button>':
+      '<button class="px-btn" data-close style="width:100%;margin-top:8px">やめる</button>'));
+  draw();
+  $("#wo-save").addEventListener("click",function(){
+    if(!was){ S.workouts.push(t); S.workouts.sort(); }
+    if(sel.length) S.workoutParts[t]=BODY_PARTS.map(function(b){ return b.id; }).filter(function(id){ return sel.indexOf(id)>=0; });
+    else delete S.workoutParts[t];
+    save(); closeModal();
+    if(!was){
+      var c=workoutThisWeek(), g=workoutGoal(), ws=workoutWeekStreak();
+      var names=sel.map(function(id){ return BODY_PARTS.filter(function(b){ return b.id===id; })[0].label; }).join("と");
+      toast("シオン「"+(names?names+"、おつかれさま。":"")+(c===g?"今週の筋トレ、"+g+"回達成ね。"+(ws>=2?ws+"週続けて達成……ちゃんと習慣になってるわ":"あとはしっかり休むのも筋トレのうちよ"):
+        c>g?"今週"+c+"回目？　頑張りすぎないでね":
+        pick(["体を動かすと、頭もすっきりするのよ","ストレッチも忘れずにね","明日はその筋肉を休ませてあげて"])+"（今週"+c+"/"+g+"回）")+"」");
+    } else toast("シオン「直しておいたわ」");
+    renderAll();
+  });
+  var u=$("#wo-undo");
+  if(u) u.addEventListener("click",function(){
+    S.workouts=S.workouts.filter(function(d){ return d!==t; }); delete S.workoutParts[t]; save(); closeModal(); renderAll(); });
+}
+function toggleWorkout(){ openWorkoutModal(); }
 function workoutCardHtml(){
   var t=todayKey(), ym=t.slice(0,7), start=addDays(t,-34);
   start=weekStartOf(start);
@@ -506,8 +612,16 @@ function workoutCardHtml(){
       '<div style="flex:1;text-align:center"><div class="small">達成が続いた週</div><div style="font-size:22px;color:var(--gold)">'+workoutWeekStreak()+'週</div></div>'+
       '<div style="flex:1;text-align:center"><div class="small">今月</div><div style="font-size:22px;color:var(--gold)">'+workoutMonthCount(ym)+'日</div></div>'+
       '</div>'+
+    bodyPairHtml(partColor,6,false)+
+    '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin:8px 0 4px">'+
+      PART_HEAT.map(function(h){ return '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:'+h[1]+';display:inline-block"></i>'+h[2]+'</span>'; }).join("")+
+      '<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#3b4260;display:inline-block"></i>まだ</span></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 12px">'+
+      BODY_PARTS.map(function(b){ var a=partDaysAgo(b.id);
+        return '<div style="border:2px solid var(--line2);padding:4px 6px;font-size:12px"><span style="color:'+partColor(b.id)+'">■</span> '+b.label+
+          '<div class="small" style="margin:0">'+(a===null?'まだ':a===0?'今日':a+'日前')+'</div></div>'; }).join("")+'</div>'+
     '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:280px;margin:0 auto">'+cells+'</div>'+
-    '<button class="px-btn'+(workoutDone(t)?'':' primary')+'" id="wo-toggle" style="width:100%;margin-top:10px">'+(workoutDone(t)?'今日はやった（取り消す）':'今日の筋トレをやった')+'</button>'+
+    '<button class="px-btn'+(workoutDone(t)?'':' primary')+'" id="wo-toggle" style="width:100%;margin-top:10px">'+(workoutDone(t)?'今日の記録を直す':'今日の筋トレを記録する')+'</button>'+
     '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span class="small" style="flex:1">1週間の目標（月曜はじまり）</span>'+
       '<select id="wo-goal" style="width:auto">'+[1,2,3,4,5,6,7].map(function(n){ return '<option value="'+n+'"'+(n===workoutGoal()?" selected":"")+'>週'+n+'回</option>'; }).join("")+'</select></div>'+
     '<p class="small">勉強時間やXPとは別に数えています。休みの日があって大丈夫です。</p></div>';
@@ -617,6 +731,10 @@ function contextLines(){
     var t0=todayKey(), wc=workoutThisWeek(), wg0=workoutGoal();
     var daysLeft=7-((new Date().getDay()+6)%7);  /* 今日を含めた今週の残り日数 */
     if(workoutDone(t0)) out.push(pick(["今日は筋トレもしたのね。勉強も体も、ちゃんと積み上がってるわ","筋トレのあとは、少しだけ水分をとってね"]));
+    var stale=BODY_PARTS.filter(function(b){ var a=partDaysAgo(b.id); return a!==null&&a>=8; })
+      .sort(function(x,y){ return partDaysAgo(y.id)-partDaysAgo(x.id); });
+    if(!workoutDone(t0)&&stale.length) out.push("そろそろ"+stale[0].label+"の日じゃない？　もう"+partDaysAgo(stale[0].id)+"日空いてるわ。");
+    if(false){}
     else if(wc<wg0 && daysLeft<=wg0-wc+1 && !workoutDone(addDays(t0,-1)) && h>=17)
       out.push("今週の筋トレ、あと"+(wg0-wc)+"回よ。今日か明日、少しだけやっておかない？");
   }
@@ -1082,7 +1200,7 @@ function defaultState(){
       pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false,comebackDate:"",weatherLoc:null,costume:"auto",workoutGoal:3},
     plan:{targetHours:1000},
     seenBadges:[], weeklySeen:"", letterCount:0, coffeeCount:0,
-    subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[], monthly:[], weather:null, workouts:[]
+    subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[], monthly:[], weather:null, workouts:[], workoutParts:{}
   };
 }
 var S = defaultState();
@@ -2464,6 +2582,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.0","筋トレを部位ごとに記録できるように（胸・背中・肩・腕・お腹・脚）。記録タブにドット絵のT字ポーズを表示し、最近鍛えた部位ほど赤く光ります。しばらく空いている部位はシオンが教えてくれます。"],
   ["1.21.1","筋トレを毎日の連続ではなく「週◯回」の目標で数えるようにしました（記録タブで週1〜7回を選べます。最初は週3回）。休みの日があっても大丈夫で、シオンが声をかけるのは今週の目標が間に合わなくなりそうなときだけです。"],
   ["1.21.0","筋トレの記録を追加。ホーム上部の筋トレボタンを押すと今日やった印がつきます（勉強時間やXPとは別）。記録タブとカレンダーにも出ます。"],
   ["1.20.1","スマホでアプリを裏に回したまま夜中になったとき、寝ているはずのシオンが本を読んだままになることがあったのを直しました。アプリに戻った瞬間に時間帯を確かめ直します。"],
