@@ -336,9 +336,9 @@ function levelFromXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1; }
 var PLACES = [
   {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:22,y:52}},
   {id:"park", label:"公園", img:"assets/499e473e98.webp", unlock:1, spot:{x:47,y:60}},
-  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:64,y:72.5}},
+  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:57,y:50}},
   {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:67,y:75}},
-  {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:77,y:75}},
+  {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:31,y:50.5}},
   {id:"riverside", label:"河川敷", img:"assets/35313c8737.webp", unlock:8, spot:{x:47,y:71}},
   {id:"greenhouse", label:"温室", img:"assets/db596d1a7a.webp", unlock:4, ar:"4/3", spot:{x:26.5,y:46},
     lines:["花の匂いがすると、頭がすっきりするの。","ここは静かで、ページをめくる音しかしないわ。"],
@@ -2215,7 +2215,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
-  ["1.14.1","カフェでのシオンの位置を窓際のソファに直しました。"],
+  ["1.14.1","カフェ・図書館・キャンパスでのシオンの位置を直しました（セリフ欄に隠れない席へ）。"],
   ["1.14.0","ポモドーロに環境音（雨・波・焚き火・ブラウンノイズ）と終わりのチャイムを追加。画面を消していても時間どおりにイヤホンで知らせます。"],
   ["1.13.0","シオンの行き先に「美術館」（Lv.12）と「水族館」（Lv.14）を追加。"],
   ["1.12.0","シオンの行き先に「温室」（Lv.4）「レコードショップ」（Lv.6）「プラネタリウム」（Lv.10）と、金・土の夜だけの「夜のテラス」（Lv.7）を追加。"],
