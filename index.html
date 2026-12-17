@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{
+  --fs-h:18px; --fs-b:15px; --fs-s:12px;
   --bg:#05070f; --panel:#0b1226; --panel2:#101a38; --line:#2b4a9e; --line2:#16265c;
   --ink:#eaf2ff; --sub:#9db8e8; --blue:#38b6ff; --cyan:#7ce0ff; --gold:#ffd75e;
   --pink:#ff7eb6; --red:#ff4b3e; --green:#9dff70; --purple:#c792ff;
@@ -30,7 +31,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
 button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none;padding:0}
 input,select,textarea{font-family:inherit;color:var(--ink);background:#070d20;
-  border:2px solid var(--line2);padding:9px 10px;font-size:15px;width:100%}
+  border:2px solid var(--line2);padding:9px 10px;font-size:var(--fs-b);width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue)}
 img{user-select:none;-webkit-user-drag:none}
 #app{max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column;
@@ -39,31 +40,34 @@ img{user-select:none;-webkit-user-drag:none}
 .view{display:none;flex:1;min-height:0;flex-direction:column}
 .view.on{display:flex}
 .scroll{flex:1;overflow-y:auto;padding:14px 14px 28px;scrollbar-width:thin}
-.px{background:var(--panel);border:3px solid var(--line);
-  box-shadow:0 0 0 2px #04060f, inset 0 0 0 2px var(--line2), 4px 4px 0 rgba(0,0,0,.55)}
-.px-btn{background:var(--panel2);border:3px solid var(--line);color:var(--ink);
+.px{position:relative;background:linear-gradient(180deg,#13214a 0%,#0c1530 38%,#0a1128 100%);border:3px solid var(--line);
+  box-shadow:0 0 0 2px #04060f, inset 0 0 0 2px var(--line2), inset 0 2px 0 3px rgba(120,190,255,.10), 4px 4px 0 rgba(0,0,0,.55)}
+.px::after{content:"";position:absolute;left:8px;top:6px;width:10px;height:3px;background:rgba(120,200,255,.35);pointer-events:none}
+.px-btn{background:linear-gradient(180deg,#172a5c,#0f1a3a);border:3px solid var(--line);color:var(--ink);
   box-shadow:0 0 0 2px #04060f, inset 0 0 0 2px var(--line2), 3px 3px 0 rgba(0,0,0,.6);
-  padding:10px 14px;font-size:15px;min-height:44px}
+  padding:10px 14px;font-size:var(--fs-b);min-height:44px}
 .px-btn:active{transform:translate(2px,2px)}
-.px-btn.primary{background:#123a7d;border-color:var(--blue)}
+.px-btn.primary{background:linear-gradient(100deg,#0b2a66,#14408f 55%,#0d2f70);border-color:var(--blue);box-shadow:0 0 0 2px #04060f, inset 0 0 0 2px #0a2450, 0 0 12px rgba(56,150,255,.25), 3px 3px 0 rgba(0,0,0,.6)}
 .px-btn.gold{background:#4a3808;border-color:var(--gold);color:#ffe9a8}
 .px-btn.danger{border-color:#7d2430;color:#ffb3ab}
 .px-btn:disabled{opacity:.45;cursor:default;transform:none}
-.chip{display:inline-block;padding:2px 8px;border:2px solid var(--line2);background:#070d20;font-size:12px;color:var(--sub)}
-h2.sec{font-size:19px;margin:20px 0 10px;color:var(--cyan);letter-spacing:.06em}
+.chip{display:inline-block;padding:2px 8px;border:2px solid var(--line2);background:#070d20;font-size:var(--fs-s);color:var(--sub)}
+h2.sec{font-size:var(--fs-h);margin:22px 0 10px;color:var(--cyan);letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:6px;height:18px;background:linear-gradient(180deg,var(--cyan),var(--blue));box-shadow:0 0 8px rgba(90,200,255,.5);flex:none}
+h2.sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent)}
 h2.sec:first-child{margin-top:2px}
-.small{font-size:12px;color:var(--sub);line-height:1.6}
+.small{font-size:var(--fs-s);color:var(--sub);line-height:1.6}
 .row{display:flex;gap:8px;align-items:center}
 .grow{flex:1;min-width:0}
 .bar{height:12px;background:#070d20;border:2px solid var(--line2);position:relative;overflow:hidden}
 .bar>i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,#1d7fd6 8px 16px)}
 .topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#070d20;
   border-bottom:3px solid var(--line2);z-index:5}
-.topbar .ttl{font-size:18px;color:var(--cyan);letter-spacing:.08em}
+.topbar .ttl{font-size:var(--fs-h);color:var(--cyan);letter-spacing:.08em}
 .topbar .stars{margin-left:auto;color:var(--gold);font-size:15px;white-space:nowrap}
 .tabs{display:flex;background:#070d20;border-top:3px solid var(--line2);padding-bottom:env(safe-area-inset-bottom,0px);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:5}
-.tabs button{flex:1;min-height:52px;font-size:11px;color:var(--sub);display:flex;
+.tabs button{flex:1;min-height:52px;font-size:var(--fs-s);color:var(--sub);display:flex;
   flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
 .tabs button .ic{font-size:17px;line-height:1}
 .tabs button{position:relative;white-space:nowrap;min-width:0}
@@ -88,7 +92,7 @@ h2.sec:first-child{margin-top:2px}
 .dialogue{transition:opacity .9s ease, transform .9s ease}
 .dialogue.hide{opacity:0;transform:translateY(8px)}
 .dialogue .who .where{color:#5a6e9e;letter-spacing:0;margin-left:8px}
-.today button{background:rgba(5,9,24,.78);border:2px solid var(--line);color:var(--ink);font-size:11.5px;
+.today button{background:rgba(5,9,24,.78);border:2px solid var(--line);color:var(--ink);font-size:var(--fs-s);
   padding:2px 8px;min-height:26px;white-space:nowrap;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
 .today button b{color:var(--gold);font-weight:normal}
 .today button.done{border-color:#3d7a2a;color:var(--green)}
@@ -104,9 +108,9 @@ h2.sec:first-child{margin-top:2px}
 .rv-item{padding:12px;margin-bottom:10px}
 .grade{display:inline-block;min-width:26px;text-align:center;border:2px solid currentColor;padding:0 4px;font-size:13px;line-height:20px}
 .g-A{color:#9dff70}.g-B{color:#7ce0ff}.g-C{color:#ffd75e}.g-D{color:#ffb35e}.g-E{color:#ff7eb6}.g-F{color:#ff4b3e}
-.rv-item .t{font-size:15px;margin:2px 0 8px;word-break:break-all}
+.rv-item .t{font-size:var(--fs-b);margin:2px 0 8px;word-break:break-all}
 .tt-row{display:flex;gap:8px;align-items:center;margin:7px 0}
-.warn-box{border:2px solid var(--gold);background:#2a2108;color:#ffe9a8;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.warn-box{border:2px solid var(--gold);background:#2a2108;color:#ffe9a8;padding:10px 12px;font-size:var(--fs-b);line-height:1.6;margin-bottom:12px}
 .tabs button.on{color:var(--cyan);background:#0d1836;box-shadow:inset 0 3px 0 var(--blue)}
 #view-home{position:relative;background:#0a0f22}
 .stage{position:absolute;inset:0;overflow:hidden}
@@ -237,12 +241,12 @@ h2.sec:first-child{margin-top:2px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat-num{font-size:26px;color:var(--gold);line-height:1.2}
-.stat-lab{font-size:12px;color:var(--sub);line-height:1.4}
+.stat-lab{font-size:var(--fs-s);color:var(--sub);line-height:1.4}
 .grid3 .stat-num{white-space:nowrap;font-size:22px}
 .grid3 .stat-num.long{font-size:17px}
 .grid3 .stat-num .pxi{width:1.1em;height:1.1em}
 .stat-sub{font-size:10.5px;color:var(--sub)}
-label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
+label.f{display:block;font-size:var(--fs-s);color:var(--sub);margin:12px 0 5px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{border:2px solid var(--line2);background:#070d20;color:var(--sub);
   padding:8px 12px;font-size:14px;min-height:40px}
@@ -279,8 +283,8 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 .item{padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .item .ic{font-size:32px;width:54px;height:54px;flex:none;display:flex;align-items:center;
   justify-content:center;border:3px solid var(--line2);background:#070d20}
-.item .nm{font-size:16px}
-.item .ds{font-size:12px;color:var(--sub);line-height:1.55}
+.item .nm{font-size:var(--fs-b)}
+.item .ds{font-size:var(--fs-s);color:var(--sub);line-height:1.55}
 .price{color:var(--gold);white-space:nowrap}
 .gacha-stage{text-align:center;padding:22px 14px;position:relative;overflow:hidden}
 .gacha-ball{font-size:84px;line-height:1.15;display:inline-block}
@@ -317,7 +321,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
   border:2px solid var(--line2);min-height:4px}
 .week-bars .lab{font-size:11px;color:var(--sub)}
 .week-bars .val{font-size:11px;color:var(--green)}
-.note-box{font-size:11.5px;color:var(--sub);line-height:1.7;border:2px dashed var(--line2);
+.note-box{font-size:var(--fs-s);color:var(--sub);line-height:1.7;border:2px dashed var(--line2);
   padding:10px 12px;margin-top:16px;background:rgba(7,13,32,.6)}
 @media (prefers-reduced-motion:reduce){
   .idle-bob,.idle-sway,.idle-sleep,.hopping,.shaking{animation:none}
@@ -333,7 +337,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.24.0";
+var APP_VERSION = "1.25.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1813,9 +1817,6 @@ function homeTodayHtml(p){
     chips.push(rest>0?'<button data-today="goal">'+ui("target")+' 今日の目標 あと<b>'+fmtMin(rest)+'</b></button>':
       '<button data-today="goal" class="done">'+ui("target")+' 今日の目標 達成</button>');
   }else chips.push('<button data-today="setgoal">'+ui("target")+' 1日の目標を決める</button>');
-  var woc=workoutThisWeek(), wog=workoutGoal();
-  chips.push(workoutDone(todayKey())?'<button data-today="workout" class="done">筋トレ 今日やった 今週<b>'+woc+'/'+wog+'</b></button>':
-    '<button data-today="workout"'+(woc>=wog?' class="done"':'')+'>筋トレ 今週<b>'+woc+'/'+wog+'</b>回</button>');
   var ul=unreadLetters().length;
   if(ul) chips.push('<button data-today="letter" class="warn">'+ui("letter")+' シオンから手紙 <b>'+ul+'</b>通</button>');
   var due=reviewDueCount();
@@ -1827,6 +1828,9 @@ function homeTodayHtml(p){
   [["2027",S.settings.exam2027],["2028",S.settings.exam2028]].some(function(e){
     if(e[1]&&daysUntil(e[1])>=0){ chips.push('<button data-today="exam">'+ui("calendar")+' 試験まで <b>'+daysUntil(e[1])+'</b>日</button>'); return true; }
     return false; });
+  /* お知らせ（手紙・復習）を先に、多くても2つまで */
+  var urgent=chips.filter(function(c){ return c.indexOf('class="warn"')>=0; }), rest2=chips.filter(function(c){ return c.indexOf('class="warn"')<0; });
+  chips=urgent.concat(rest2).slice(0,2);
   return '<div class="today">'+chips.join("")+'</div>';
 }
 function setHomeLine(line){
@@ -2633,6 +2637,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.25.0","デザインを整理しました。ホーム上部のボタンは最大2つ（手紙・復習のお知らせを優先）にし、筋トレは下のボタンに一本化。記録・設定などのカードやボタンに陰影とつやを足し、文字の大きさを見出し・本文・補足の3段階にそろえました。"],
   ["1.24.0","筋トレの実績を追加しました（記録した日数、週の目標の連続達成、鍛えた部位、全身の日、1か月の日数）。シオン画面の実績から見られます。"],
   ["1.23.2","記録タブの筋トレの表を、日付入りの月ごとのカレンダーにしました（◀▶で前の月も見られます）。"],
   ["1.23.1","ポモドーロボタンのシオンの顔がボタン内にちゃんと収まるよう位置を直しました。"],
