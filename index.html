@@ -183,8 +183,8 @@ h2.sec:first-child{margin-top:2px}
   background:linear-gradient(100deg,#0b2a66 0%,#103a86 45%,#0d2f70 100%);border:3px solid var(--blue);color:#fff;text-align:left;
   box-shadow:0 0 0 2px #04060f,inset 0 0 0 2px #0a2450,4px 4px 0 rgba(0,0,0,.6)}
 .pomo-btn:active{transform:translate(2px,2px)}
-.pomo-btn .anim{position:absolute;right:54px;top:0;bottom:0;width:38%;object-fit:cover;object-position:50% 56%;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 80%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 80%,transparent 100%)}
+.pomo-btn .anim{position:absolute;right:40px;top:-86%;height:230%;width:auto;max-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 80%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 80%,transparent 100%)}
 .pomo-btn .txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
 .pomo-btn .k{font-size:11px;letter-spacing:.18em;color:#9fd4ff}
 .pomo-btn .big{font-size:19px;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.45)}
@@ -333,7 +333,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.23.0";
+var APP_VERSION = "1.23.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -2589,6 +2589,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.23.1","ポモドーロボタンのシオンの顔がボタン内にちゃんと収まるよう位置を直しました。"],
   ["1.23.0","ホームのポモドーロボタンを作り直しました。作業するシオンのアニメーションが流れ、集中中・休憩中の状態も表示します。"],
   ["1.22.15","ポモドーロの休憩中は、コーヒーを飲んでひと息つくシオンのアニメーションが流れるようにしました。"],
   ["1.22.14","ポモドーロを始める前の画面でも、作業するシオンのアニメーションを表示するようにしました。"],
