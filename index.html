@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.14.0";
+var APP_VERSION = "1.14.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -334,7 +334,7 @@ function xpForLevel(lv){ return 100*(lv-1)*(lv-1); }
 function levelFromXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1; }
 
 var PLACES = [
-  {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:41,y:70}},
+  {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:22,y:52}},
   {id:"park", label:"公園", img:"assets/499e473e98.webp", unlock:1, spot:{x:47,y:60}},
   {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:64,y:72.5}},
   {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:67,y:75}},
@@ -2215,6 +2215,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.14.1","カフェでのシオンの位置を窓際のソファに直しました。"],
   ["1.14.0","ポモドーロに環境音（雨・波・焚き火・ブラウンノイズ）と終わりのチャイムを追加。画面を消していても時間どおりにイヤホンで知らせます。"],
   ["1.13.0","シオンの行き先に「美術館」（Lv.12）と「水族館」（Lv.14）を追加。"],
   ["1.12.0","シオンの行き先に「温室」（Lv.4）「レコードショップ」（Lv.6）「プラネタリウム」（Lv.10）と、金・土の夜だけの「夜のテラス」（Lv.7）を追加。"],
