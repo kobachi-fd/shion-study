@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.13.0";
+var APP_VERSION = "1.14.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -875,7 +875,7 @@ function defaultState(){
     gachaCount:0, gachaPity:0, pomoCount:0, pomoMinutes:0,
     visitDates:[], bonusXp:0, lastBonusDate:null,
     settings:{exam2027:"",exam2028:"",dailyGoal:0,pomoFocus:25,pomoRest:5,theme:"",accessory:"",
-      pomoLong:15,longEvery:4,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false},
+      pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false},
     plan:{targetHours:1000},
     seenBadges:[], weeklySeen:"", letterCount:0, coffeeCount:0,
     subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[]
@@ -1557,6 +1557,76 @@ function scheduleWander(action){
 
 /* ---------------- ポモドーロ ---------------- */
 var timer={phase:"idle",remain:0,total:0,running:false,interval:null,subject:"民法",sets:0};
+/* ---------------- サウンド（環境音・チャイム） ----------------
+   画面を消すとAndroidはアプリを止めてしまうので、タイマー中は音を流し続けて「再生中のアプリ」として動かし続ける。
+   環境音が「なし」でも、ほぼ聞こえない小さな音を流す（keepAwake）。終わりのチャイムはイヤホンからも鳴る。 */
+var AMBIENTS=[["none","なし"],["rain","雨"],["waves","波"],["fire","焚き火"],["brown","ブラウンノイズ"]];
+var ambEl=null, chimeEl=null, previewTimer=null, soundBlobs={};
+/* 音はメモリに読み込んでから鳴らす（オフラインでも確実に・部分取得の問題を避ける） */
+function preloadSounds(){
+  ["quiet","rain","waves","fire","brown","chime-focus","chime-rest"].forEach(function(n){
+    var p="assets/sound/"+n+".ogg"; if(soundBlobs[p]) return;
+    fetch(p).then(function(r){ return r.ok?r.blob():null; }).then(function(b){ if(b) soundBlobs[p]=URL.createObjectURL(b); }).catch(function(){});
+  });
+}
+function setSrc(el,path){ if(el.dataset.path!==path){ el.dataset.path=path; el.src=soundBlobs[path]||path; } }
+function soundEls(){
+  if(!ambEl){ ambEl=new Audio(); ambEl.loop=true; ambEl.preload="auto"; }
+  if(!chimeEl){ chimeEl=new Audio(); chimeEl.preload="auto"; }
+}
+function ambientLabel(){ var k=S.settings.ambient||"none"; return (AMBIENTS.filter(function(a){return a[0]===k;})[0]||AMBIENTS[0])[1]; }
+function ambientSrc(){
+  var k=S.settings.ambient||"none";
+  if(k!=="none") return "assets/sound/"+k+".ogg";
+  return S.settings.keepAwake!==false?"assets/sound/quiet.ogg":null;
+}
+function ambientVolume(){ return (S.settings.ambient||"none")==="none"?1:(S.settings.ambientVol!=null?S.settings.ambientVol:0.5); }
+function startSound(){
+  soundEls(); clearTimeout(previewTimer);
+  var src=ambientSrc();
+  if(!src){ stopSound(); return; }
+  setSrc(ambEl,src);
+  ambEl.volume=ambientVolume();
+  var p=ambEl.play(); if(p&&p.catch) p.catch(function(){});
+  updateMediaSession();
+}
+function pauseSound(){ if(ambEl) ambEl.pause(); if("mediaSession" in navigator) navigator.mediaSession.playbackState="paused"; }
+function stopSound(){
+  if(ambEl){ ambEl.pause(); try{ ambEl.currentTime=0; }catch(e){} }
+  if("mediaSession" in navigator){ navigator.mediaSession.playbackState="none"; try{ navigator.mediaSession.metadata=null; }catch(e){} }
+}
+function playChime(kind,after){
+  if(S.settings.chimeOn===false){ beep(kind==="focus"?3:2); if(after) after(); return; }
+  soundEls();
+  setSrc(chimeEl,"assets/sound/chime-"+kind+".ogg");
+  chimeEl.volume=S.settings.chimeVol!=null?S.settings.chimeVol:0.9;
+  var duck=ambEl&&!ambEl.paused; if(duck) ambEl.volume=ambientVolume()*0.25;
+  chimeEl.onended=function(){ if(ambEl&&!ambEl.paused) ambEl.volume=ambientVolume(); if(after) after(); };
+  var p=chimeEl.play(); if(p&&p.catch) p.catch(function(){ beep(kind==="focus"?3:2); if(after) after(); });
+}
+function updateMediaSession(){
+  if(!("mediaSession" in navigator)||!window.MediaMetadata) return;
+  var title=timer.phase==="focus"?"集中タイム":timer.phase==="long"?"長い休憩":timer.phase==="rest"?"休憩タイム":"ポモドーロ";
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:title+"（"+Math.round((timer.total||0)/60)+"分）",
+      artist:"シオン", album:"環境音："+ambientLabel(),
+      artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"},{src:"icon-192.png",sizes:"192x192",type:"image/png"}]});
+    navigator.mediaSession.playbackState=timer.running?"playing":"paused";
+    navigator.mediaSession.setActionHandler("pause",function(){ if(timer.running) toggleTimerRun(); });
+    navigator.mediaSession.setActionHandler("play",function(){ if(!timer.running&&timer.phase!=="idle") toggleTimerRun(); });
+  }catch(e){}
+}
+function previewAmbient(){
+  soundEls();
+  var k=S.settings.ambient||"none";
+  if(timer.running) return;
+  if(!ambEl.paused){ stopSound(); renderTimer(); return; }
+  if(k==="none"){ playChime("focus"); return; }
+  setSrc(ambEl,"assets/sound/"+k+".ogg"); ambEl.volume=ambientVolume();
+  ambEl.play().catch(function(){});
+  clearTimeout(previewTimer); previewTimer=setTimeout(function(){ if(!timer.running){ stopSound(); if(currentTab==="timer") renderTimer(); } },8000);
+  renderTimer();
+}
 function beep(times){
   try{
     var ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
@@ -1612,6 +1682,21 @@ function renderTimer(){
       (timer.phase!=="idle"?'<button class="px-btn danger" id="timer-reset">リセット</button>':'')+
     '</div>'+
     '<p class="small" style="text-align:center;margin:10px 0 0">ポモドーロで記録した時間は XP 1.5倍</p>'+
+    '<h2 class="sec">サウンド</h2><div class="card px">'+
+      '<div class="grid2"><div><label class="f" style="margin-top:0">環境音</label><select id="amb-sel">'+
+        AMBIENTS.map(function(a){ return '<option value="'+a[0]+'"'+((S.settings.ambient||"none")===a[0]?" selected":"")+'>'+a[1]+'</option>'; }).join("")+
+      '</select></div>'+
+      '<div><label class="f" style="margin-top:0">音量</label><input type="range" id="amb-vol" min="5" max="100" value="'+Math.round((S.settings.ambientVol!=null?S.settings.ambientVol:0.5)*100)+'" style="width:100%"></div></div>'+
+      '<div class="grid2" style="margin-top:10px">'+
+        '<button class="px-btn" id="amb-test"'+(timer.running?" disabled":"")+'>'+(ambEl&&!ambEl.paused&&!timer.running?"■ 止める":"♪ 試し聴き")+'</button>'+
+        '<button class="px-btn" id="chime-test">♪ チャイム</button></div>'+
+      '<label class="row" style="margin-top:12px"><input type="checkbox" id="chime-on" style="width:auto"'+(S.settings.chimeOn!==false?" checked":"")+'>'+
+        '<span class="grow">終わりをチャイムで知らせる（イヤホンでも鳴ります）</span></label>'+
+      '<label class="row" style="margin-top:8px"><input type="checkbox" id="keep-awake" style="width:auto"'+(S.settings.keepAwake!==false?" checked":"")+'>'+
+        '<span class="grow">画面を消してもタイマーを動かす</span></label>'+
+      '<p class="small" style="margin:6px 0 0">タイマー中は環境音（「なし」のときはほとんど聞こえない小さな音）を流して、画面を消してもアプリが止まらないようにしています。'+
+        '集中の終わりは上がる3音、休憩の終わりは下がる2音です。音はメディアの音量で鳴ります。</p>'+
+    '</div>'+
     '<h2 class="sec">手動で記録</h2>'+
     '<div class="card px">'+
       '<label class="f">日付</label><input type="date" id="manual-date" value="'+todayKey()+'">'+
@@ -1638,15 +1723,23 @@ function renderTimer(){
     S.settings.longEvery=Math.max(2,Math.min(10,+e.target.value||4)); save(); renderTimer(); });
   $("#timer-main").addEventListener("click",function(){
     if(timer.phase==="idle") startPhase("focus");
-    else if(timer.running){ timer.remain=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
-      timer.running=false; clearInterval(timer.interval); renderTimer(); }
-    else { timer.running=true; runTimer(); renderTimer(); }
+    else toggleTimerRun();
   });
+  $("#amb-sel").addEventListener("change",function(e){ S.settings.ambient=e.target.value; save();
+    if(timer.running) startSound(); else stopSound(); renderTimer(); });
+  $("#amb-vol").addEventListener("input",function(e){ S.settings.ambientVol=(+e.target.value)/100;
+    if(ambEl&&!ambEl.paused) ambEl.volume=ambientVolume(); });
+  $("#amb-vol").addEventListener("change",function(){ save(); });
+  $("#chime-on").addEventListener("change",function(e){ S.settings.chimeOn=e.target.checked; save(); });
+  $("#keep-awake").addEventListener("change",function(e){ S.settings.keepAwake=e.target.checked; save(); if(timer.running) startSound(); });
+  $("#amb-test").addEventListener("click",previewAmbient);
+  $("#chime-test").addEventListener("click",function(){ playChime("focus"); });
   var fin=$("#timer-finish"), rst=$("#timer-reset");
   if(fin) fin.addEventListener("click",function(){ finishTimer(true); });
   if(rst) rst.addEventListener("click",function(){
     clearInterval(timer.interval);
     timer={phase:"idle",remain:0,total:0,running:false,interval:null,subject:timer.subject,sets:0};
+    stopSound();
     renderTimer();
   });
   $("#manual-add").addEventListener("click",function(){
@@ -1664,11 +1757,17 @@ function renderTimer(){
     }
   });
 }
+function toggleTimerRun(){
+  if(timer.running){ timer.remain=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
+    timer.running=false; clearInterval(timer.interval); pauseSound(); }
+  else { timer.running=true; runTimer(); startSound(); }
+  renderTimer();
+}
 function startPhase(phase){
   timer.phase=phase;
   timer.total=timer.remain=(phase==="focus"?S.settings.pomoFocus:phase==="long"?(S.settings.pomoLong||15):S.settings.pomoRest)*60;
   timer.running=true;
-  runTimer(); renderTimer();
+  runTimer(); startSound(); renderTimer();
   toast(phase==="focus"?"シオン「集中よ。私も仕事に戻るわ」":phase==="long"?"シオン「"+timer.sets+"セットおつかれさま。長めに休みましょう。少し歩くのもいいわよ」":"シオン「休憩よ。コーヒーでもどうぞ」");
 }
 function timerTick(){
@@ -1691,7 +1790,7 @@ document.addEventListener("visibilitychange",function(){ if(!document.hidden) ti
 function finishPhase(){
   clearInterval(timer.interval); timer.running=false;
   if(timer.phase==="focus"){
-    beep(3);
+    playChime("focus");
     var mins=S.settings.pomoFocus;
     S.pomoCount++; S.pomoMinutes+=mins; timer.sets++; save();
     var isLong=timer.sets%Math.max(2,S.settings.longEvery||4)===0;
@@ -1700,7 +1799,7 @@ function finishPhase(){
     recordStudy(timer.subject,mins,"pomodoro");
     startPhase(isLong?"long":"rest");
   }else{
-    beep(2);
+    playChime("rest",function(){ if(timer.phase==="idle") stopSound(); });
     if(S.settings.notifyPomo&&document.hidden)
       notify(timer.phase==="long"?"長い休憩おわり":"休憩おわり","シオン「次の集中、行きましょう」","pomo");
     toast("シオン「休憩終わり。次の集中、行きましょう」");
@@ -1719,6 +1818,7 @@ function finishTimer(recordPartial){
     }else toast("シオン「1分未満は記録しないわよ」");
   }
   timer={phase:"idle",remain:0,total:0,running:false,interval:null,subject:timer.subject,sets:0};
+  stopSound();
   renderAll();
 }
 
@@ -2115,6 +2215,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.14.0","ポモドーロに環境音（雨・波・焚き火・ブラウンノイズ）と終わりのチャイムを追加。画面を消していても時間どおりにイヤホンで知らせます。"],
   ["1.13.0","シオンの行き先に「美術館」（Lv.12）と「水族館」（Lv.14）を追加。"],
   ["1.12.0","シオンの行き先に「温室」（Lv.4）「レコードショップ」（Lv.6）「プラネタリウム」（Lv.10）と、金・土の夜だけの「夜のテラス」（Lv.7）を追加。"],
   ["1.11.0","勉強計画の科目配分に労働法。シオンのタップ回数の実績を、短答・論文・復習の実績に置き換え（取った分は残ります）。ポモドーロで記録した時間はXP1.5倍に。実績・手紙などのアイコンをドット絵に。カレンダーの文字を大きく。"],
@@ -2623,6 +2724,7 @@ if("serviceWorker" in navigator){
     .then(function(){ if(currentTab==="settings") renderSettings(); });
 }
 writeMeta();
+setTimeout(preloadSounds,1500);
 function deliverOnStartup(){
   var fresh=deliverLetters();
   if(!fresh.length) return false;
@@ -2650,7 +2752,7 @@ setTimeout(function(){
   if(!$("#overlay").classList.contains("on")&&askNameOnce()) return;
   if(deliverOnStartup()) return;
   if(S.settings.seenVersion!==APP_VERSION&&S.visitDates.length>1){
-    toast("シオン「アプリが v"+APP_VERSION+" になったわ。美術館と水族館にも行けるようになったの」");
+    toast("シオン「アプリが v"+APP_VERSION+" になったわ。タイマーに環境音をつけたの。イヤホンで試してみて」");
   }
   if(S.settings.seenVersion!==APP_VERSION){ S.settings.seenVersion=APP_VERSION; save(); return; }
   var d=backupDaysAgo();
