@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.20.1";
+var APP_VERSION = "1.21.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -460,6 +460,47 @@ var OUTING_PHASES = [
 })();
 
 /* 状況に合わせたセリフ */
+/* ---------------- 筋トレ（勉強とは別の記録） ---------------- */
+function workoutDone(key){ return S.workouts.indexOf(key)>=0; }
+function workoutStreak(){
+  var k=todayKey(); if(!workoutDone(k)) k=addDays(k,-1);
+  var n=0; while(workoutDone(k)){ n++; k=addDays(k,-1); } return n;
+}
+function workoutMonthCount(ym){ return S.workouts.filter(function(d){ return d.slice(0,7)===ym; }).length; }
+function toggleWorkout(){
+  var t=todayKey();
+  if(workoutDone(t)){
+    showModal('<h3>今日の筋トレを取り消す？</h3><p class="small">押しまちがえたときだけ取り消してね。</p>'+
+      '<div style="display:flex;gap:8px"><button class="px-btn" data-close style="flex:1">そのまま</button>'+
+      '<button class="px-btn primary" id="wo-undo" style="flex:1">取り消す</button></div>');
+    $("#wo-undo").addEventListener("click",function(){
+      S.workouts=S.workouts.filter(function(d){ return d!==t; }); save(); closeModal(); renderAll(); });
+    return;
+  }
+  S.workouts.push(t); S.workouts.sort(); save();
+  var st=workoutStreak();
+  toast("シオン「"+(st>=7?st+"日連続の筋トレ……本当にえらいわ。体も、頭も、きっと強くなってる":
+    st>=3?st+"日続いてるわね。その調子":pick(["筋トレおつかれさま。体を動かすと、頭もすっきりするのよ","今日もちゃんと体を動かしたのね。えらいわ","おつかれさま。ストレッチも忘れずにね"]))+"」");
+  renderAll();
+}
+function workoutCardHtml(){
+  var t=todayKey(), ym=t.slice(0,7), start=addDays(t,-34);
+  var dow=new Date(start+"T00:00:00").getDay(); start=addDays(start,-dow);
+  var cells="";
+  ["日","月","火","水","木","金","土"].forEach(function(d){ cells+='<span style="font-size:10px;text-align:center;color:var(--ink2)">'+d+'</span>'; });
+  for(var k=start;k<=t;k=addDays(k,1)){
+    var on=workoutDone(k);
+    cells+='<span title="'+k+'" style="height:16px;border:2px solid '+(k===t?'var(--gold)':'var(--line2)')+';background:'+(on?'var(--green)':'#070d20')+'"></span>';
+  }
+  return '<h2 class="sec">筋トレ</h2><div class="card px">'+
+    '<div style="display:flex;gap:8px;margin-bottom:10px">'+
+      '<div style="flex:1;text-align:center"><div class="small">連続</div><div style="font-size:22px;color:var(--gold)">'+workoutStreak()+'日</div></div>'+
+      '<div style="flex:1;text-align:center"><div class="small">今月</div><div style="font-size:22px;color:var(--gold)">'+workoutMonthCount(ym)+'日</div></div>'+
+      '<div style="flex:1;text-align:center"><div class="small">合計</div><div style="font-size:22px;color:var(--gold)">'+S.workouts.length+'日</div></div></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:280px;margin:0 auto">'+cells+'</div>'+
+    '<button class="px-btn'+(workoutDone(t)?'':' primary')+'" id="wo-toggle" style="width:100%;margin-top:10px">'+(workoutDone(t)?'今日はやった（取り消す）':'今日の筋トレをやった')+'</button>'+
+    '<p class="small">勉強時間やXPとは別に数えています。</p></div>';
+}
 function fetchWeather(force){
   var loc=S.settings.weatherLoc;
   if(!loc||!navigator.onLine) return;
@@ -535,7 +576,8 @@ function monthlyText(ym){
     "・勉強した日："+st.days+"日\n・合計："+fmtMin(st.total)+"\n"+
     (st.best?"・いちばん頑張った日："+(+st.best.slice(5,7))+"月"+(+st.best.slice(8))+"日（"+fmtMin(st.bestMin)+"）\n":"")+
     (st.top?"・いちばん多かった科目："+st.top+"（"+fmtMin(st.topMin)+"）\n":"")+
-    "・いちばん長い連続："+st.longest+"日\n\n";
+    "・いちばん長い連続："+st.longest+"日\n"+
+    (workoutMonthCount(ym)?"・筋トレ："+workoutMonthCount(ym)+"日\n":"")+"\n";
   if(pv.total){ var diff=st.total-pv.total;
     t+=diff>=0?"先月より"+fmtMin(diff)+"多いの。ちゃんと伸びてるわ。\n":"先月より"+fmtMin(-diff)+"少なかったわね。そういう月もあるわ。\n"; }
   if(st.zero.length&&st.zero.length<7) t+=st.zero.join("・")+"は、この月は手つかずだったわ。来月はどこかで触ってあげて。\n";
@@ -560,6 +602,10 @@ function contextLines(){
   var p=progress(), out=[], now=new Date(), h=now.getHours(), dow=now.getDay();
   var cb=comebackInfo(); if(cb&&p.todayMinutes===0) out.push(comebackLine(cb));
   var bias=subjectBias(); if(bias){ out.push(biasLine(bias)); out.push(biasLine(bias)); }
+  if(S.workouts.length){
+    if(workoutDone(todayKey())) out.push(pick(["今日は筋トレもしたのね。勉強も体も、ちゃんと積み上がってるわ","筋トレのあとは、少しだけ水分をとってね"]));
+    else if(h>=18) out.push(pick(["今日の筋トレ、まだよね。寝る前に少しだけでも","体がかたまってない？　筋トレで気分を切り替えるのもいいわよ"]));
+  }
   var wk=weatherKind(weatherFor(todayKey()));
   if(wk==="rain"&&h<12) out.push("今日は雨みたい。出かけるなら、傘を忘れないで。");
   if(wk==="hot") out.push("今日は暑くなるみたい。こまめに水を飲んでね。");
@@ -1022,7 +1068,7 @@ function defaultState(){
       pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false,comebackDate:"",weatherLoc:null,costume:"auto"},
     plan:{targetHours:1000},
     seenBadges:[], weeklySeen:"", letterCount:0, coffeeCount:0,
-    subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[], monthly:[], weather:null
+    subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[], monthly:[], weather:null, workouts:[]
   };
 }
 var S = defaultState();
@@ -1545,6 +1591,7 @@ function renderHome(){
     else if(k==="setgoal") switchTab("settings");
     else if(k==="exam"){ shionSection="plan"; switchTab("shion"); }
     else if(k==="letter"){ shionSection="letters"; switchTab("shion"); }
+    else if(k==="workout") toggleWorkout();
     else switchTab("timer");
   }); });
   chibiPos={x:action.spot.x,y:action.spot.y};
@@ -1587,6 +1634,8 @@ function homeTodayHtml(p){
     chips.push(rest>0?'<button data-today="goal">'+ui("target")+' 今日の目標 あと<b>'+fmtMin(rest)+'</b></button>':
       '<button data-today="goal" class="done">'+ui("target")+' 今日の目標 達成</button>');
   }else chips.push('<button data-today="setgoal">'+ui("target")+' 1日の目標を決める</button>');
+  chips.push(workoutDone(todayKey())?'<button data-today="workout" class="done">筋トレ 済み'+(workoutStreak()>=2?' <b>'+workoutStreak()+'</b>日連続':'')+'</button>':
+    '<button data-today="workout">筋トレ まだ</button>');
   var ul=unreadLetters().length;
   if(ul) chips.push('<button data-today="letter" class="warn">'+ui("letter")+' シオンから手紙 <b>'+ul+'</b>通</button>');
   var due=reviewDueCount();
@@ -2028,6 +2077,7 @@ function renderCalendar(){
       '<span class="dn">'+d+'</span>'+
       (exams[key]?'<span class="tag exam">試験</span>':'')+
       (m?'<span class="min">'+fmtMin(m)+'</span>':'')+
+      (workoutDone(key)?'<span class="tag" style="background:#1d4a14;color:#bff0a8">筋トレ</span>':'')+
       (rvByDate[key]?'<span class="tag rv">復習'+rvByDate[key].length+'</span>':'')+
       (evByDate[key]||[]).slice(0,1).map(function(e){return '<span class="ev">'+esc(e.title)+'</span>';}).join("")+
       '</button>';
@@ -2196,7 +2246,7 @@ function renderRecords(){
   var themes=owned.filter(function(i){return i.kind==="theme";});
   var accs=owned.filter(function(i){return i.kind==="accessory";});
   $("#view-records").innerHTML=topbar("記録")+
-    '<div class="scroll">'+biasCardHtml()+
+    '<div class="scroll">'+biasCardHtml()+workoutCardHtml()+
     '<div class="card px"><div class="row">'+
       '<img src="'+cp("assets/9e2c235d4e.webp")+'" alt="" style="width:56px;height:56px;object-fit:cover;object-position:top;border:3px solid var(--line)">'+
       '<div class="grow"><div style="font-size:22px;color:var(--gold)">Lv.'+p.level+'　'+esc(titleForLevel(p.level))+'</div>'+
@@ -2258,6 +2308,7 @@ function renderRecords(){
   if(more) more.addEventListener("click",function(){ badgeShowAll=true; renderRecords(); });
   var bd=$("#badge-all");
   if(bd) bd.addEventListener("toggle",function(){ if(badgeOpen!==bd.open){ badgeOpen=bd.open; renderRecords(); } });
+  var wt=$("#wo-toggle"); if(wt) wt.addEventListener("click",toggleWorkout);
 }
 function badgeHtml(b){
   var d=b.def;
@@ -2397,6 +2448,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.21.0","筋トレの記録を追加。ホーム上部の「筋トレ まだ」を押すと今日やった印がつきます（勉強時間やXPとは別）。記録タブに連続日数・今月の日数・5週分のカレンダー、カレンダーにも印が出ます。"],
   ["1.20.1","スマホでアプリを裏に回したまま夜中になったとき、寝ているはずのシオンが本を読んだままになることがあったのを直しました。アプリに戻った瞬間に時間帯を確かめ直します。"],
   ["1.20.0","シオンの服を10着追加（黒スーツ、冬コート、ニットワンピース、黒パーカーとプリーツ、白シャツとジーンズ、デニムカジュアル、スポーツウェア、チャイナドレス、メイド服、着物）。⚙設定の「シオンの服」で選べます。おまかせにすると季節に合わせて日替わりで着替えます。"],
   ["1.19.0","勉強を休んだ翌日にシオンが反応するように（記録をつけると「おかえり」）。直近7日の科目の偏りをシオンが指摘し、記録タブに科目バランスを表示。月が変わると先月のまとめが手紙で届くように。⚙設定で現在地の天気と連動でき、雨や猛暑の日はシオンが屋内に出かけます。記録がブラウザに勝手に消されないよう保護を申請するようにしました。"],
