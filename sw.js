@@ -2,7 +2,7 @@
    方針: ネット優先(更新があれば即反映)、オフライン時は保存済みの版で起動。
    未変更のファイルはブラウザが 304 で済ませるので、毎回全部を落とし直すことはない。
    ほかに: 通知のタップでアプリを開く / 定期バックグラウンド同期で「今日まだ記録がない」通知。 */
-const CACHE = "shion-app-v23";
+const CACHE = "shion-app-v24";
 const META = "shion-meta";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png",

@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.20.0";
+var APP_VERSION = "1.20.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -2397,6 +2397,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.20.1","スマホでアプリを裏に回したまま夜中になったとき、寝ているはずのシオンが本を読んだままになることがあったのを直しました。アプリに戻った瞬間に時間帯を確かめ直します。"],
   ["1.20.0","シオンの服を10着追加（黒スーツ、冬コート、ニットワンピース、黒パーカーとプリーツ、白シャツとジーンズ、デニムカジュアル、スポーツウェア、チャイナドレス、メイド服、着物）。⚙設定の「シオンの服」で選べます。おまかせにすると季節に合わせて日替わりで着替えます。"],
   ["1.19.0","勉強を休んだ翌日にシオンが反応するように（記録をつけると「おかえり」）。直近7日の科目の偏りをシオンが指摘し、記録タブに科目バランスを表示。月が変わると先月のまとめが手紙で届くように。⚙設定で現在地の天気と連動でき、雨や猛暑の日はシオンが屋内に出かけます。記録がブラウザに勝手に消されないよう保護を申請するようにしました。"],
   ["1.18.2","図書館で、シオンの体がいすと同じ向き（左下）を向くように左右を反転しました。"],
@@ -3012,10 +3013,18 @@ setTimeout(function(){
 },5000);
 /* 時間帯が変わったらホームを更新 */
 var lastHour=new Date().getHours();
-setInterval(function(){
+function refreshIfHourChanged(){
   var h=new Date().getHours();
-  if(h!==lastHour){ lastHour=h; homeLine=null; if(currentTab==="home") renderHome(); }
-},60000);
+  if(h===lastHour) return;
+  lastHour=h; homeLine=null;
+  if(currentTab==="home") renderHome();
+  else if(currentTab==="timer"&&!timer.running) renderTimer();
+}
+setInterval(refreshIfHourChanged,30000);
+/* スマホでアプリを裏に回していたあいだはタイマーが止まるので、戻ってきた瞬間にも確かめる */
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) refreshIfHourChanged(); });
+window.addEventListener("pageshow",refreshIfHourChanged);
+window.addEventListener("focus",refreshIfHourChanged);
 $("#overlay").addEventListener("click",function(e){
   if(e.target===this) closeModal();
 });
