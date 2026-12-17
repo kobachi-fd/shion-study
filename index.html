@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.16.0";
+var APP_VERSION = "1.16.1";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -334,7 +334,7 @@ function xpForLevel(lv){ return 100*(lv-1)*(lv-1); }
 function levelFromXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1; }
 
 var PLACES = [
-  {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:22,y:52}, dir:"right"},
+  {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:18.5,y:56}, dir:"right"},
   {id:"park", label:"公園", img:"assets/499e473e98.webp", unlock:1, spot:{x:47,y:60}},
   {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:57,y:50}, dir:"right"},
   {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:67,y:75}, dir:"left"},
@@ -2241,6 +2241,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.16.1","カフェでソファの背もたれに乗っていたのを、座面に座るよう直しました。"],
   ["1.16.0","行き先ごとに背景を拡大して、家具とシオンの大きさを合わせました。"],
   ["1.15.0","斜めに置かれた席では、シオンが席の向きに合わせて斜めを向いて座るように。午前はコーヒー、お昼はタブレット、午後は読書かノートまとめ。"],
   ["1.14.1","カフェ・図書館・キャンパスでのシオンの位置を直しました（セリフ欄に隠れない席へ）。"],
