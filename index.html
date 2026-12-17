@@ -179,14 +179,22 @@ h2.sec:first-child{margin-top:2px}
 .home-bottom{position:absolute;left:0;right:0;bottom:0;z-index:9;padding:8px 12px
   10px;
   background:linear-gradient(180deg,transparent,rgba(4,6,15,.88) 34%)}
-.pomo-btn{width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px;
-  background:#123a7d;border:3px solid var(--blue);color:#fff;text-align:left;
-  box-shadow:0 0 0 2px #04060f,inset 0 0 0 2px #0a2450,4px 4px 0 rgba(0,0,0,.6);min-height:58px}
+.pomo-btn{position:relative;width:100%;height:66px;display:flex;align-items:center;padding:0 0 0 14px;overflow:hidden;
+  background:linear-gradient(100deg,#0b2a66 0%,#103a86 45%,#0d2f70 100%);border:3px solid var(--blue);color:#fff;text-align:left;
+  box-shadow:0 0 0 2px #04060f,inset 0 0 0 2px #0a2450,4px 4px 0 rgba(0,0,0,.6)}
 .pomo-btn:active{transform:translate(2px,2px)}
-.pomo-btn img{height:44px;width:auto}
-.pomo-btn .big{font-size:21px;letter-spacing:.12em}
-.pomo-btn .sub{font-size:12px;color:#bfe3ff}
-.pomo-btn .clock{margin-left:auto;font-size:26px;color:var(--cyan)}
+.pomo-btn .anim{position:absolute;right:54px;top:0;bottom:0;width:38%;object-fit:cover;object-position:50% 56%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 80%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 80%,transparent 100%)}
+.pomo-btn .txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
+.pomo-btn .k{font-size:11px;letter-spacing:.18em;color:#9fd4ff}
+.pomo-btn .big{font-size:19px;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.pomo-btn .sub{font-size:11px;color:#bfe3ff}
+.pomo-btn .go{position:absolute;z-index:1;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;
+  background:rgba(4,10,30,.72);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 10px rgba(90,200,255,.45)}
+.pomo-btn .go i{display:block;width:0;height:0;border-left:12px solid var(--cyan);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.pomo-btn .go.on i{width:10px;height:12px;border:0;margin:0;border-left:3px solid var(--cyan);border-right:3px solid var(--cyan)}
+.pomo-btn.run{border-color:var(--cyan)}
 .menu4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .menu4 button .wo-count{color:var(--gold);font-weight:normal;letter-spacing:0;font-size:12px}
 .menu4 button{position:relative;height:132px;overflow:hidden;border:3px solid var(--line);display:flex;flex-direction:column;
@@ -198,12 +206,13 @@ h2.sec:first-child{margin-top:2px}
 @media (max-height:720px){
   .menu4{gap:6px;margin-top:6px}
   .menu4 button{height:108px}
-  .pomo-btn{padding-top:6px!important;padding-bottom:6px!important}
-  .pomo-btn .big{font-size:22px!important}
+  .pomo-btn{height:58px}
+  .pomo-btn .big{font-size:17px}
 }
 @media (max-height:680px){
   .menu4 button{height:94px}
-  .pomo-btn{min-height:50px!important}
+  .pomo-btn{height:54px}
+  .pomo-btn .sub{display:none}
 }
 .place-tag{align-self:flex-start;background:rgba(5,9,24,.8);
   border:2px solid var(--line2);color:var(--sub);font-size:12px;padding:3px 8px;pointer-events:none}
@@ -279,7 +288,6 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 .pxi{width:1.3em;height:1.3em;vertical-align:-.3em;object-fit:contain;display:inline-block}
 .tabs button .ic img{width:24px;height:24px;display:block}
 .topbar .ttl .pxi{margin-right:6px}
-.pomo-btn .clock img{width:40px;height:40px;display:block}
 @keyframes shakeBall{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) translateY(-4px)}
   40%{transform:rotate(8deg)}60%{transform:rotate(-6deg) translateY(-3px)}80%{transform:rotate(5deg)}}
 .shaking{animation:shakeBall .5s ease-in-out 3}
@@ -325,7 +333,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.15";
+var APP_VERSION = "1.23.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1647,6 +1655,15 @@ function positionScene(action){
   scene.style.top=top+"px";
   scene.style.transform="none";
 }
+function pomoBtnHtml(){
+  var resting=timer.phase==="rest"||timer.phase==="long", active=timer.phase!=="idle";
+  var big=!active?"集中をはじめる":resting?(timer.running?"休憩中":"休憩（一時停止）"):(timer.running?"集中しています":"集中（一時停止）");
+  return '<button class="pomo-btn'+(active?' run':'')+'" data-nav="timer">'+
+    '<img class="anim" src="'+(resting?POMO_REST_ANIM:POMO_WORK_ANIM)+'" alt="">'+
+    '<span class="txt"><span class="k">POMODORO</span><span class="big">'+big+'</span>'+
+    '<span class="sub">集中 '+S.settings.pomoFocus+'分 ・ 休憩 '+S.settings.pomoRest+'分'+(timer.sets?' ・ '+timer.sets+'セット完了':'')+'</span></span>'+
+    '<span class="go'+(active&&timer.running?' on':'')+'"><i></i></span></button>';
+}
 function renderHome(){
   var p=progress(), action=currentAction(p.level);
   var season=seasonForDate(new Date());
@@ -1692,11 +1709,7 @@ function renderHome(){
         (season?' '+season.icon+esc(season.label):'')+'</span></div><div id="home-line">'+esc(homeLine)+'</div>'+
     '</div></div>'+
     '<div class="home-bottom">'+
-      '<button class="pomo-btn" data-nav="timer">'+
-        '<img src="'+cp("assets/245546a52b.webp")+'" alt="">'+
-        '<span><span class="big">ポモドーロ</span><br>'+
-        '<span class="sub">集中 '+S.settings.pomoFocus+'分 / 休憩 '+S.settings.pomoRest+'分</span></span>'+
-        '<span class="clock">'+ui("clock","x")+'</span></button>'+
+      pomoBtnHtml()+
       '<div class="menu4">'+
         '<button data-nav="calendar"><span class="pic"><img class="full" src="assets/aa2f48ce30.webp" alt=""></span><span class="lbl">カレンダー</span></button>'+
         '<button data-nav="memo"><span class="pic"><img class="full" src="assets/d4f8d92b88.webp" alt=""></span><span class="lbl">ネタ帳</span></button>'+
@@ -2576,6 +2589,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.23.0","ホームのポモドーロボタンを作り直しました。作業するシオンのアニメーションが流れ、集中中・休憩中の状態も表示します。"],
   ["1.22.15","ポモドーロの休憩中は、コーヒーを飲んでひと息つくシオンのアニメーションが流れるようにしました。"],
   ["1.22.14","ポモドーロを始める前の画面でも、作業するシオンのアニメーションを表示するようにしました。"],
   ["1.22.13","ポモドーロの集中中は、パソコンで作業するシオンのアニメーションが流れるようにしました。"],
