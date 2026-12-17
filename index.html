@@ -308,7 +308,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.19.0";
+var APP_VERSION = "1.20.0";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1019,7 +1019,7 @@ function defaultState(){
     gachaCount:0, gachaPity:0, pomoCount:0, pomoMinutes:0,
     visitDates:[], bonusXp:0, lastBonusDate:null,
     settings:{exam2027:"",exam2028:"",dailyGoal:0,pomoFocus:25,pomoRest:5,theme:"",accessory:"",
-      pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false,comebackDate:"",weatherLoc:null},
+      pomoLong:15,longEvery:4,ambient:"none",ambientVol:0.5,chimeOn:true,chimeVol:0.9,keepAwake:true,notifyPomo:true,notifyDaily:false,lastBackup:"",backupNagDate:"",seenVersion:"",userName:"",askedName:false,comebackDate:"",weatherLoc:null,costume:"auto"},
     plan:{targetHours:1000},
     seenBadges:[], weeklySeen:"", letterCount:0, coffeeCount:0,
     subjectGoals:{}, tantou:[], reviews:[], ronbun:[], letters:[], monthly:[], weather:null
@@ -1423,6 +1423,30 @@ function accessoryIconUnused(){
   return acc?acc.acc:null;
 }
 /* 斜め向きの素材は頭が小さめに描かれているので、頭の大きさがそろうように拡大する */
+/* ---------------- シオンの服 ---------------- */
+var COSTUMES=[{"id":"suit","label":"黒スーツ","map":{"assets/65bdf94b26.webp":"assets/e3ba1ce445.webp","assets/e0d288b1d2.webp":"assets/c77e376021.webp","assets/e586bc8472.webp":"assets/cb689425cb.webp","assets/27338b1d27.webp":"assets/883f649e71.webp","assets/31a2772bae.webp":"assets/1499979f54.webp","assets/dd45299aff.webp":"assets/ca3edc215b.webp","assets/7865c1888f.webp":"assets/1539dd8060.webp","assets/2c18ebf270.webp":"assets/8008c54975.webp","assets/e192efb5a9.webp":"assets/199983d6a0.webp","assets/23a6e1d5de.webp":"assets/9291aacb06.webp","assets/3c21d15b67.webp":"assets/9b6bc536a6.webp","assets/f9fa3a0b43.webp":"assets/66c26514ee.webp","assets/24726fbc34.webp":"assets/4bf857efbc.webp","assets/961132bca3.webp":"assets/5da7ae9631.webp","assets/9d1876fc55.webp":"assets/08fb8a7644.webp","assets/61f8ff876a.webp":"assets/fa8aeada8e.webp","assets/88b34aaaca.webp":"assets/45ec085c77.webp","assets/fa16909ffb.webp":"assets/7d6f7dae66.webp","assets/d462b47abd.webp":"assets/fec038fee2.webp","assets/245546a52b.webp":"assets/62010e0cdf.webp","assets/f7e297df0b.webp":"assets/476cb0d48d.webp","assets/9e2c235d4e.webp":"assets/f31526daa0.webp"},"walk":{"side":["assets/0cfb6ee906.webp","assets/67b58b4ace.webp","assets/128763b36f.webp","assets/8d3f72e1be.webp","assets/5a2002577b.webp","assets/e18b73b1d0.webp","assets/71164cf5cf.webp","assets/e46107a4ed.webp"],"front":["assets/41f1dc8680.webp","assets/6b3b17503b.webp","assets/7c88e7b762.webp","assets/a1403c98ef.webp","assets/d66fe5b1c5.webp","assets/7765355861.webp","assets/cf0c40fd1f.webp","assets/7765355861.webp"],"back":["assets/be671e5e6e.webp","assets/ddca461c74.webp","assets/e6c0f95c2a.webp","assets/0625ce5f01.webp","assets/5cce755f08.webp","assets/4715f5fb23.webp","assets/dee44544a2.webp","assets/4715f5fb23.webp"]}},{"id":"coat","label":"冬コート","map":{"assets/65bdf94b26.webp":"assets/4a645d8236.webp","assets/e0d288b1d2.webp":"assets/696e2a059b.webp","assets/e586bc8472.webp":"assets/88fadad0a9.webp","assets/27338b1d27.webp":"assets/11d83462a2.webp","assets/31a2772bae.webp":"assets/a4c2bd8428.webp","assets/dd45299aff.webp":"assets/b83f068fee.webp","assets/7865c1888f.webp":"assets/bfc7e11d68.webp","assets/2c18ebf270.webp":"assets/8c328779aa.webp","assets/e192efb5a9.webp":"assets/99356bd0f0.webp","assets/23a6e1d5de.webp":"assets/2e204271c4.webp","assets/3c21d15b67.webp":"assets/044f7ccdae.webp","assets/f9fa3a0b43.webp":"assets/d7a8c9920e.webp","assets/24726fbc34.webp":"assets/e6d506e5cb.webp","assets/961132bca3.webp":"assets/c1b29af0c2.webp","assets/9d1876fc55.webp":"assets/390b49ff7f.webp","assets/61f8ff876a.webp":"assets/28654aa99d.webp","assets/88b34aaaca.webp":"assets/85a039e7d1.webp","assets/245546a52b.webp":"assets/bb66467dbc.webp","assets/f7e297df0b.webp":"assets/f7fbd54993.webp","assets/9e2c235d4e.webp":"assets/9077853d1b.webp"},"walk":null},{"id":"knitdress","label":"ニットワンピース","map":{"assets/65bdf94b26.webp":"assets/81701237b8.webp","assets/e0d288b1d2.webp":"assets/9f6919121d.webp","assets/e586bc8472.webp":"assets/252a8e8b0e.webp","assets/27338b1d27.webp":"assets/7e474c6370.webp","assets/31a2772bae.webp":"assets/a3e6f89a6b.webp","assets/dd45299aff.webp":"assets/430c6a56a2.webp","assets/7865c1888f.webp":"assets/9c5dc280d3.webp","assets/2c18ebf270.webp":"assets/5740321e47.webp","assets/e192efb5a9.webp":"assets/df1b71e5a5.webp","assets/23a6e1d5de.webp":"assets/7cbd804b7a.webp","assets/3c21d15b67.webp":"assets/a2772108bf.webp","assets/f9fa3a0b43.webp":"assets/a91f4cc80f.webp","assets/24726fbc34.webp":"assets/c4aec2c526.webp","assets/961132bca3.webp":"assets/d29f3170d2.webp","assets/9d1876fc55.webp":"assets/2bc80fd061.webp","assets/61f8ff876a.webp":"assets/39c078d7fd.webp","assets/88b34aaaca.webp":"assets/c3bf38af66.webp","assets/245546a52b.webp":"assets/6f08baa203.webp","assets/f7e297df0b.webp":"assets/d70b568ee3.webp","assets/9e2c235d4e.webp":"assets/545c0f21c3.webp"},"walk":null},{"id":"hoodie","label":"黒パーカーとプリーツ","map":{"assets/65bdf94b26.webp":"assets/0d2edc7117.webp","assets/e0d288b1d2.webp":"assets/f7edaf9381.webp","assets/e586bc8472.webp":"assets/f15d6300c2.webp","assets/27338b1d27.webp":"assets/1127819ba0.webp","assets/31a2772bae.webp":"assets/79d540efa1.webp","assets/dd45299aff.webp":"assets/fce9c066d8.webp","assets/7865c1888f.webp":"assets/4ac94a78bf.webp","assets/2c18ebf270.webp":"assets/a224b043d1.webp","assets/e192efb5a9.webp":"assets/4eaa9ae867.webp","assets/23a6e1d5de.webp":"assets/58dba21b65.webp","assets/3c21d15b67.webp":"assets/a65e31744e.webp","assets/f9fa3a0b43.webp":"assets/03fd16e3b7.webp","assets/24726fbc34.webp":"assets/ce9c7fd1b3.webp","assets/961132bca3.webp":"assets/babac564b5.webp","assets/9d1876fc55.webp":"assets/98656cd9c5.webp","assets/61f8ff876a.webp":"assets/56e23cea42.webp","assets/88b34aaaca.webp":"assets/1173706743.webp","assets/245546a52b.webp":"assets/7e298ed128.webp","assets/f7e297df0b.webp":"assets/7c98c975c1.webp","assets/9e2c235d4e.webp":"assets/f0d004a551.webp"},"walk":null},{"id":"whiteshirt","label":"白シャツとジーンズ","map":{"assets/65bdf94b26.webp":"assets/f17c306520.webp","assets/e0d288b1d2.webp":"assets/14ee1e28c8.webp","assets/e586bc8472.webp":"assets/c05a1a24da.webp","assets/27338b1d27.webp":"assets/2eeede0218.webp","assets/31a2772bae.webp":"assets/1a271fa0e7.webp","assets/dd45299aff.webp":"assets/fdea290ae9.webp","assets/7865c1888f.webp":"assets/88534ca806.webp","assets/2c18ebf270.webp":"assets/80002e356f.webp","assets/e192efb5a9.webp":"assets/a226c74c8c.webp","assets/23a6e1d5de.webp":"assets/65c4dccea7.webp","assets/3c21d15b67.webp":"assets/1e0a2cccbc.webp","assets/f9fa3a0b43.webp":"assets/1a8012a319.webp","assets/24726fbc34.webp":"assets/96a71ff9e5.webp","assets/961132bca3.webp":"assets/bfae56a695.webp","assets/9d1876fc55.webp":"assets/06e2760285.webp","assets/61f8ff876a.webp":"assets/14448d3c9c.webp","assets/88b34aaaca.webp":"assets/efc8a3543c.webp","assets/245546a52b.webp":"assets/9fbbb73402.webp","assets/f7e297df0b.webp":"assets/52a30f2a12.webp","assets/9e2c235d4e.webp":"assets/26df5ace7a.webp"},"walk":null},{"id":"denim","label":"デニムカジュアル","map":{"assets/65bdf94b26.webp":"assets/fa60c7fab8.webp","assets/e0d288b1d2.webp":"assets/23c73ca027.webp","assets/e586bc8472.webp":"assets/dbbcdd624f.webp","assets/27338b1d27.webp":"assets/9a66c7f89a.webp","assets/31a2772bae.webp":"assets/1b7ba1aabe.webp","assets/dd45299aff.webp":"assets/14989cb229.webp","assets/7865c1888f.webp":"assets/1d9d9e0f6a.webp","assets/2c18ebf270.webp":"assets/bf19594241.webp","assets/e192efb5a9.webp":"assets/ced97d3a04.webp","assets/23a6e1d5de.webp":"assets/6c8194f838.webp","assets/3c21d15b67.webp":"assets/365ecd2397.webp","assets/f9fa3a0b43.webp":"assets/eb31008d78.webp","assets/24726fbc34.webp":"assets/83b3c8b739.webp","assets/961132bca3.webp":"assets/49e85ae14a.webp","assets/9d1876fc55.webp":"assets/d5fd2b4e4b.webp","assets/61f8ff876a.webp":"assets/4c2c56d90f.webp","assets/88b34aaaca.webp":"assets/b7e0a83520.webp","assets/245546a52b.webp":"assets/c7d205eadf.webp","assets/f7e297df0b.webp":"assets/14c8784c75.webp","assets/9e2c235d4e.webp":"assets/c2874a45ae.webp"},"walk":null},{"id":"sports","label":"スポーツウェア","map":{"assets/65bdf94b26.webp":"assets/2d49968e38.webp","assets/e0d288b1d2.webp":"assets/7319388281.webp","assets/e586bc8472.webp":"assets/f133fcd558.webp","assets/27338b1d27.webp":"assets/3fec7e692e.webp","assets/31a2772bae.webp":"assets/4d8576e886.webp","assets/dd45299aff.webp":"assets/210ac8adc7.webp","assets/7865c1888f.webp":"assets/fa7f3f335e.webp","assets/2c18ebf270.webp":"assets/a6a9caee19.webp","assets/e192efb5a9.webp":"assets/beda415ed6.webp","assets/23a6e1d5de.webp":"assets/8229d2fd50.webp","assets/3c21d15b67.webp":"assets/ddd13da930.webp","assets/f9fa3a0b43.webp":"assets/e899b4159e.webp","assets/24726fbc34.webp":"assets/9e2d99c4f3.webp","assets/961132bca3.webp":"assets/5e0620027c.webp","assets/9d1876fc55.webp":"assets/938a279011.webp","assets/61f8ff876a.webp":"assets/083225fe56.webp","assets/88b34aaaca.webp":"assets/a06d325cee.webp","assets/245546a52b.webp":"assets/b5de6634bd.webp","assets/f7e297df0b.webp":"assets/5a3f9823ba.webp","assets/9e2c235d4e.webp":"assets/215622475c.webp"},"walk":null},{"id":"china","label":"チャイナドレス","map":{"assets/65bdf94b26.webp":"assets/140132d0a0.webp","assets/e0d288b1d2.webp":"assets/29045c7f24.webp","assets/e586bc8472.webp":"assets/00cf816cad.webp","assets/27338b1d27.webp":"assets/953046e612.webp","assets/31a2772bae.webp":"assets/c7a71d312a.webp","assets/dd45299aff.webp":"assets/e6e3022658.webp","assets/7865c1888f.webp":"assets/1bbfd26fc5.webp","assets/2c18ebf270.webp":"assets/5f3c6901b7.webp","assets/e192efb5a9.webp":"assets/b8cd1a7c70.webp","assets/23a6e1d5de.webp":"assets/3fa45c9769.webp","assets/3c21d15b67.webp":"assets/656f37a7a7.webp","assets/f9fa3a0b43.webp":"assets/5c5d4ff881.webp","assets/24726fbc34.webp":"assets/8bcd51a7bd.webp","assets/961132bca3.webp":"assets/ef38b7e610.webp","assets/9d1876fc55.webp":"assets/611fa44598.webp","assets/61f8ff876a.webp":"assets/41884d926b.webp","assets/88b34aaaca.webp":"assets/05b37064ab.webp","assets/245546a52b.webp":"assets/43e37a45b3.webp","assets/f7e297df0b.webp":"assets/e1e2fa6159.webp","assets/9e2c235d4e.webp":"assets/2c0876a4ab.webp"},"walk":null},{"id":"maid","label":"メイド服","map":{"assets/e0d288b1d2.webp":"assets/7d09b0fbde.webp","assets/e586bc8472.webp":"assets/648a6f9ca7.webp","assets/27338b1d27.webp":"assets/530c02af8d.webp","assets/31a2772bae.webp":"assets/7260395d68.webp","assets/dd45299aff.webp":"assets/5a451f1ac5.webp","assets/7865c1888f.webp":"assets/ce83be5efb.webp","assets/2c18ebf270.webp":"assets/c7836c91ff.webp","assets/e192efb5a9.webp":"assets/282eaafbb0.webp","assets/23a6e1d5de.webp":"assets/c77c0466ef.webp","assets/3c21d15b67.webp":"assets/ac8aa67fa1.webp","assets/961132bca3.webp":"assets/559d623fe5.webp","assets/9d1876fc55.webp":"assets/86f111f145.webp","assets/61f8ff876a.webp":"assets/b8774ef72d.webp","assets/88b34aaaca.webp":"assets/7a63695793.webp","assets/245546a52b.webp":"assets/a91a989b50.webp","assets/f7e297df0b.webp":"assets/6cde31ddee.webp","assets/65bdf94b26.webp":"assets/648a6f9ca7.webp","assets/f9fa3a0b43.webp":"assets/559d623fe5.webp","assets/24726fbc34.webp":"assets/86f111f145.webp"},"walk":null},{"id":"kimono","label":"着物","map":{"assets/65bdf94b26.webp":"assets/1d108f7f80.webp","assets/e0d288b1d2.webp":"assets/ea4e45a293.webp","assets/e586bc8472.webp":"assets/10b96944c4.webp","assets/27338b1d27.webp":"assets/8afb70f728.webp","assets/31a2772bae.webp":"assets/aa659ca71d.webp","assets/dd45299aff.webp":"assets/46d3ce24f0.webp","assets/7865c1888f.webp":"assets/600143c507.webp","assets/2c18ebf270.webp":"assets/927a5f27c7.webp","assets/e192efb5a9.webp":"assets/8fa96b0a5f.webp","assets/23a6e1d5de.webp":"assets/7883ab84f6.webp","assets/3c21d15b67.webp":"assets/2f9db6d0a9.webp","assets/f9fa3a0b43.webp":"assets/af5424b685.webp","assets/24726fbc34.webp":"assets/fa58831eed.webp","assets/961132bca3.webp":"assets/bec973c54f.webp","assets/9d1876fc55.webp":"assets/35c867689e.webp","assets/61f8ff876a.webp":"assets/2920217c4b.webp","assets/88b34aaaca.webp":"assets/73162c3c79.webp","assets/245546a52b.webp":"assets/086f4df97d.webp","assets/f7e297df0b.webp":"assets/2cbc005169.webp"},"walk":null}];
+var COSTUME_SEASON={
+  winter:["coat","coat","knitdress","hoodie","suit","whiteshirt",""],
+  spring:["","denim","whiteshirt","suit","sports","china","hoodie","knitdress","maid"],
+  summer:["","whiteshirt","sports","china","denim","hoodie","maid","suit"],
+  autumn:["","knitdress","denim","whiteshirt","suit","hoodie","sports","china","maid"]};
+function autoCostume(d){
+  var m=d.getMonth()+1, md=pad(m)+"-"+pad(d.getDate());
+  if(md>="01-01"&&md<="01-07") return "kimono";
+  if(md==="10-31") return "maid";
+  var list=COSTUME_SEASON[m===12||m<=2?"winter":m<=5?"spring":m<=9?"summer":"autumn"];
+  var day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  return list[((day%list.length)+list.length)%list.length];
+}
+function costumeId(d){ var c=S.settings.costume; if(c==="auto") return autoCostume(d||new Date()); return c||""; }
+function costumeOf(id){ return COSTUMES.filter(function(c){ return c.id===id; })[0]||null; }
+function costumeLabel(id){ var c=costumeOf(id); return c?c.label:"いつもの服"; }
+function cp(path){ var c=costumeOf(costumeId()); return (c&&c.map[path])||path; }
+function walkSrc(dir,frame){
+  var c=costumeOf(costumeId());
+  if(c&&!c.walk) return cp("assets/245546a52b.webp");
+  return (c?c.walk:WALK_SRC)[dir][frame];
+}
 var POSE_SCALE={"assets/23a6e1d5de.webp": 1.183, "assets/3c21d15b67.webp": 1.183, "assets/dd45299aff.webp": 1.225, "assets/7865c1888f.webp": 1.225, "assets/27338b1d27.webp": 1.289, "assets/31a2772bae.webp": 1.289, "assets/2c18ebf270.webp": 1.167, "assets/e192efb5a9.webp": 1.167, "assets/961132bca3.webp": 1.177, "assets/9d1876fc55.webp": 1.177, "assets/f9fa3a0b43.webp": 0.978, "assets/24726fbc34.webp": 0.978, "assets/61f8ff876a.webp": 1.101, "assets/88b34aaaca.webp": 1.101};
 function chibiHeightPct(action,y){
   var standing=0.142+0.00115*y;
@@ -1477,7 +1501,7 @@ function renderHome(){
         sceneDecosHtml(action)+
         '<div class="chibi-shadow" id="chibi-shadow" style="left:'+action.spot.x+'%;top:'+action.spot.y+'%;width:'+(15/(action.zoom||1))+'%;height:'+(2.2/(action.zoom||1))+'%"></div>'+
         '<div class="chibi '+action.idle+'" id="chibi" style="'+chibiStyle+'" role="button" aria-label="シオンをタップ">'+
-          '<img src="'+action.pose+'" alt="ちびシオン" style="'+(isLie?'width:100%;height:auto':'')+(action.flip?';transform:scaleX(-1)':'')+'">'+
+          '<img src="'+cp(action.pose)+'" alt="ちびシオン" style="'+(isLie?'width:100%;height:auto':'')+(action.flip?';transform:scaleX(-1)':'')+'">'+
           (acc&&!isLie?'<span class="acc">'+acc+'</span>':'')+
         '</div>'+
         (action.fg?'<img class="fg" src="'+action.fg+'" alt="">':'')+
@@ -1495,13 +1519,13 @@ function renderHome(){
       todayHtml+
     '</div>'+
     '<div class="dialogue" id="dialogue"><div class="bubble">'+
-      '<img class="face" src="assets/9e2c235d4e.webp" alt="">'+
+      '<img class="face" src="'+cp("assets/9e2c235d4e.webp")+'" alt="">'+
       '<div class="who">シオン<span class="where">'+(action.label.indexOf(action.sceneLabel.replace("大学の",""))===0?'':esc(action.sceneLabel)+'・')+esc(action.label)+
         (season?' '+season.icon+esc(season.label):'')+'</span></div><div id="home-line">'+esc(homeLine)+'</div>'+
     '</div></div>'+
     '<div class="home-bottom">'+
       '<button class="pomo-btn" data-nav="timer">'+
-        '<img src="assets/245546a52b.webp" alt="">'+
+        '<img src="'+cp("assets/245546a52b.webp")+'" alt="">'+
         '<span><span class="big">ポモドーロ</span><br>'+
         '<span class="sub">集中 '+S.settings.pomoFocus+'分 / 休憩 '+S.settings.pomoRest+'分</span></span>'+
         '<span class="clock">'+ui("clock","x")+'</span></button>'+
@@ -1610,9 +1634,9 @@ function onTapShion(action){
     chibi.classList.remove("hopping"); void chibi.offsetWidth;
     chibi.classList.add("hopping");
     var img=$("img",chibi);
-    var orig=action.pose;
+    var orig=cp(action.pose);
     if(Math.random()<0.5 && img){
-      img.src="assets/f7e297df0b.webp";
+      img.src=cp("assets/f7e297df0b.webp");
       setTimeout(function(){ if(img.isConnected) img.src=orig; },1400);
     }
   }
@@ -1637,7 +1661,7 @@ function walkTo(action,target,returnAfter){
   chibi.style.transform="translate(-50%,-100%)"+(dir==="side"&&dx<0?" scaleX(-1)":"");
   var frameTimer=setInterval(function(){
     frame=(frame+1)%8;
-    if(img) img.src=WALK_SRC[dir][frame];
+    if(img) img.src=walkSrc(dir,frame);
   },110);
   chibi.style.transition="left "+dur+"ms ease-in-out, top "+dur+"ms ease-in-out, height "+dur+"ms ease-in-out";
   if(shadow) shadow.style.transition="left "+dur+"ms ease-in-out, top "+dur+"ms ease-in-out";
@@ -1648,7 +1672,7 @@ function walkTo(action,target,returnAfter){
   setTimeout(function(){
     clearInterval(frameTimer);
     chibiPos={x:target.x,y:target.y};
-    if(img) img.src="assets/245546a52b.webp";
+    if(img) img.src=cp("assets/245546a52b.webp");
     spawnHearts(target.x,target.y,false);
     setTimeout(function(){
       if(returnAfter && currentTab==="home"){
@@ -1673,7 +1697,7 @@ function walkBack(action){
   chibi.style.transform="translate(-50%,-100%)"+(dir==="side"&&dx<0?" scaleX(-1)":"");
   var frameTimer=setInterval(function(){
     frame=(frame+1)%8;
-    if(img) img.src=WALK_SRC[dir][frame];
+    if(img) img.src=walkSrc(dir,frame);
   },110);
   chibi.style.transition="left "+dur+"ms ease-in-out, top "+dur+"ms ease-in-out, height "+dur+"ms ease-in-out";
   if(shadow) shadow.style.transition="left "+dur+"ms ease-in-out, top "+dur+"ms ease-in-out";
@@ -1694,7 +1718,7 @@ function restorePose(action){
   chibi.style.transition="none";
   chibi.style.transform="translate(-50%,-100%)";
   chibi.className="chibi "+action.idle;
-  var img=$("img",chibi); if(img) img.src=action.pose;
+  var img=$("img",chibi); if(img) img.src=cp(action.pose);
 }
 function scheduleWander(action){
   clearTimeout(wanderTimer);
@@ -1812,7 +1836,7 @@ function renderTimer(){
       '<div class="chibi-shadow" style="left:'+act.spot.x+'%;top:'+act.spot.y+'%;width:15%;height:2.2%"></div>'+
       '<div class="chibi '+act.idle+'" style="left:'+act.spot.x+'%;top:'+act.spot.y+
         '%;height:'+chibiHeightPct(act,act.spot.y)+'%">'+
-        '<img src="'+act.pose+'" alt="ちびシオン"></div>'+
+        '<img src="'+cp(act.pose)+'" alt="ちびシオン"></div>'+
     '</div></div>'+
     '<div class="timer-phase">'+phaseLabel+(timer.sets?'　'+timer.sets+'セット完了':'')+'</div>'+
     '<div class="small" style="text-align:center;margin-top:-4px">'+(timer.phase==="long"?"しっかり休んで。次からまた"+every+"セットよ":
@@ -2174,7 +2198,7 @@ function renderRecords(){
   $("#view-records").innerHTML=topbar("記録")+
     '<div class="scroll">'+biasCardHtml()+
     '<div class="card px"><div class="row">'+
-      '<img src="assets/9e2c235d4e.webp" alt="" style="width:56px;height:56px;object-fit:cover;object-position:top;border:3px solid var(--line)">'+
+      '<img src="'+cp("assets/9e2c235d4e.webp")+'" alt="" style="width:56px;height:56px;object-fit:cover;object-position:top;border:3px solid var(--line)">'+
       '<div class="grow"><div style="font-size:22px;color:var(--gold)">Lv.'+p.level+'　'+esc(titleForLevel(p.level))+'</div>'+
       '<div class="small">XP '+p.xp+'（次のレベルまで '+(p.xpForNext-p.xpInLevel)+'）</div>'+
       '<div class="bar" style="margin-top:6px"><i style="width:'+Math.round(p.xpInLevel/p.xpForNext*100)+'%"></i></div></div>'+
@@ -2373,6 +2397,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.20.0","シオンの服を10着追加（黒スーツ、冬コート、ニットワンピース、黒パーカーとプリーツ、白シャツとジーンズ、デニムカジュアル、スポーツウェア、チャイナドレス、メイド服、着物）。⚙設定の「シオンの服」で選べます。おまかせにすると季節に合わせて日替わりで着替えます。"],
   ["1.19.0","勉強を休んだ翌日にシオンが反応するように（記録をつけると「おかえり」）。直近7日の科目の偏りをシオンが指摘し、記録タブに科目バランスを表示。月が変わると先月のまとめが手紙で届くように。⚙設定で現在地の天気と連動でき、雨や猛暑の日はシオンが屋内に出かけます。記録がブラウザに勝手に消されないよう保護を申請するようにしました。"],
   ["1.18.2","図書館で、シオンの体がいすと同じ向き（左下）を向くように左右を反転しました。"],
   ["1.18.1","図書館のいすは正面を向いているので、シオンも正面向きで座るようにしました（お昼はごはんではなく読書）。夜のテラスは、いすの向きに合わせて右向きに直しました。"],
@@ -2421,6 +2446,16 @@ function renderSettings(){
       '<button class="px-btn primary" id="set-save" style="width:100%;margin-top:16px">設定を保存</button>'+
     '</div>'+
     notifySettingsHtml()+
+    '<h2 class="sec">シオンの服</h2><div class="card px">'+
+      '<div style="display:flex;gap:12px;align-items:center">'+
+        '<img src="'+cp("assets/245546a52b.webp")+'" alt="" style="height:110px">'+
+        '<div style="flex:1"><p style="margin-top:0">今日の服：<b>'+esc(costumeLabel(costumeId()))+'</b></p>'+
+        '<select id="set-costume"><option value="auto"'+(S.settings.costume==="auto"?" selected":"")+'>おまかせ（季節に合わせて日替わり）</option>'+
+          '<option value=""'+(!S.settings.costume?" selected":"")+'>いつもの服</option>'+
+          COSTUMES.map(function(c){ return '<option value="'+c.id+'"'+(S.settings.costume===c.id?" selected":"")+'>'+esc(c.label)+'</option>'; }).join("")+
+        '</select></div></div>'+
+      '<p class="small">おまかせでは、冬はコートやニットが多めになり、お正月は着物になります。料理と寝るときは、いつものエプロンとパジャマです。</p>'+
+    '</div>'+
     '<h2 class="sec">天気</h2><div class="card px">'+
       (S.settings.weatherLoc?
         '<p style="margin-top:0">天気に合わせて、雨の日や猛暑日はシオンが屋内に出かけます。</p>'+
@@ -2466,6 +2501,10 @@ function renderSettings(){
       .then(function(){ markBackup(); }).catch(function(){});
   });
   bindNotifySettings();
+  $("#set-costume").addEventListener("change",function(e){
+    S.settings.costume=e.target.value; save(); homeLine=null; renderSettings();
+    toast("シオン「"+(costumeId()?costumeLabel(costumeId())+"、似合うかしら":"いつもの服に戻したわ")+"」");
+  });
   var won=$("#weather-on");
   if(won) won.addEventListener("click",function(){
     if(!navigator.geolocation){ toast("この端末では位置情報が使えません"); return; }
@@ -2873,13 +2912,15 @@ function maybeWeeklyReport(){
 loadState();
 /* 歩きアニメのコマを先に読み込んでおく(初回のちらつき防止) */
 [].concat(WALK_SRC.side,WALK_SRC.front,WALK_SRC.back).forEach(function(u){ var im=new Image(); im.src=u; });
+(function(){ var c=costumeOf(costumeId()); if(!c) return; var l=[]; for(var k in c.map) l.push(c.map[k]);
+  if(c.walk) l=l.concat(c.walk.side,c.walk.front,c.walk.back); l.forEach(function(u){ var im=new Image(); im.src=u; }); })();
 var bonusInfo=dailyProcess();
 renderAll();
 checkNewBadges(true);
 if(bonusInfo){
   setTimeout(function(){
     if(bonusInfo.first){
-      showModal('<div style="text-align:center"><img src="assets/245546a52b.webp" alt="" style="height:130px">'+
+      showModal('<div style="text-align:center"><img src="'+cp("assets/245546a52b.webp")+'" alt="" style="height:130px">'+
         '<h3>はじめまして</h3>'+
         '<p style="line-height:1.8;text-align:left">私はシオン。あなたの勉強を管理するパートナーよ。'+
         'ポモドーロで集中して記録すれば、レベルが上がるわ。……レベルが上がったら、私から手紙を書いてあげてもいいわよ。'+
@@ -2959,7 +3000,7 @@ setTimeout(function(){
     renderAll(); return;
   }
   if(S.settings.seenVersion!==APP_VERSION&&S.visitDates.length>1){
-    toast("シオン「アプリが v"+APP_VERSION+" になったわ。休んだ日のあとや、科目の偏り、月末のまとめも見てあげる」");
+    toast("シオン「アプリが v"+APP_VERSION+" になったわ。服をいくつか用意したの。⚙設定の「シオンの服」から見てみて」");
   }
   if(S.settings.seenVersion!==APP_VERSION){ S.settings.seenVersion=APP_VERSION; save(); return; }
   var d=backupDaysAgo();
