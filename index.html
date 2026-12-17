@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.17.5";
+var APP_VERSION = "1.17.6";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -336,9 +336,9 @@ function levelFromXp(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1; }
 var PLACES = [
   {id:"cafe", label:"カフェ", img:"assets/a9d4aa5bb3.webp", unlock:1, spot:{x:18.5,y:56}, dir:"right"},
   {id:"park", label:"公園", img:"assets/499e473e98.webp", unlock:1, spot:{x:47,y:60}},
-  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:57,y:50}, dir:"right"},
-  {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:67,y:75}, dir:"left"},
-  {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:33,y:54}, dir:"left"},
+  {id:"library", label:"図書館", img:"assets/80cd451d6d.webp", unlock:2, spot:{x:54,y:51.5}, dir:"right"},
+  {id:"bookstore", label:"本屋", img:"assets/6e3cd75df5.webp", unlock:3, spot:{x:71.5,y:74.5}, dir:"left"},
+  {id:"campus", label:"大学のキャンパス", img:"assets/50d4db5bb1.webp", unlock:5, spot:{x:32,y:53.5}, dir:"left"},
   {id:"riverside", label:"河川敷", img:"assets/35313c8737.webp", unlock:8, spot:{x:47,y:72.5}, dir:"right"},
   {id:"greenhouse", label:"温室", img:"assets/db596d1a7a.webp", unlock:4, ar:"4/3", spot:{x:26.5,y:46}, dir:"right",
     lines:["花の匂いがすると、頭がすっきりするの。","ここは静かで、ページをめくる音しかしないわ。"],
@@ -347,7 +347,7 @@ var PLACES = [
     labels:["レコードショップで試聴","レコードショップで昼休み","レコードショップで読書"],
     lines:["古いジャズを聴きながらだと、条文も少しやさしく読めるの。","この店の猫、いつも寝てるのよ。"],
     tap:["何か一枚選んであげようか？　集中できるやつ。","針を落とす音、好きなの。"]},
-  {id:"planetarium", label:"プラネタリウム", img:"assets/b84684bfd1.webp", unlock:10, ar:"4/3", spot:{x:63.6,y:54.6}, dir:"left",
+  {id:"planetarium", label:"プラネタリウム", img:"assets/b84684bfd1.webp", unlock:10, ar:"4/3", spot:{x:63.8,y:55.9}, dir:"left",
     labels:["プラネタリウムで星を眺める","プラネタリウムで昼休み","プラネタリウムで読書"],
     lines:["星を見てると、悩みが少し小さく見えるの。","昼間なのに夜空、ちょっと得した気分でしょう。"],
     tap:["あれがオリオン座。……あなたの合格祈願、しておいたわ。","静かにね。今、流れ星が流れたの。"]},
@@ -2248,6 +2248,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.17.6","図書館・本屋・大学・プラネタリウムで、シオンがいすの真ん中に座るよう位置を直しました。"],
   ["1.17.5","美術館で、シオンがベンチの座面の真ん中に座るよう位置を直しました。"],
   ["1.17.3","後ろ姿の切り方を作り直しました。太ももは膝の丸みまで残し、ふくらはぎだけを隠します。スカートやジーンズが削れていたのも直しました。"],
   ["1.17.2","後ろ姿で座るとき、太ももが欠けていたのを直しました。膝から下だけ隠れるようになっています。"],
