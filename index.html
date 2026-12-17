@@ -312,7 +312,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.5";
+var APP_VERSION = "1.22.6";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -467,7 +467,7 @@ var OUTING_PHASES = [
 /* ---------------- 筋トレ（勉強とは別の記録） ---------------- */
 function workoutDone(key){ return S.workouts.indexOf(key)>=0; }
 /* ホーム下の筋トレボタンの絵（ちびシオンのイラストを入れる場所。未設定なら無地） */
-var WORKOUT_TILE_IMG="";
+var WORKOUT_TILE_IMG="assets/e89f72fcf8.webp";
 function workoutGoal(){ return S.settings.workoutGoal||3; }
 function workoutWeekCount(ws){ var we=addDays(ws,6); return S.workouts.filter(function(d){ return d>=ws&&d<=we; }).length; }
 function workoutThisWeek(){ return workoutWeekCount(weekStartOf(todayKey())); }
@@ -2547,6 +2547,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.6","ホーム下の筋トレボタンに、ダンベルを持ったシオンの絵を入れました。"],
   ["1.22.5","ホーム下のカレンダー・ネタ帳の隣に「筋トレ」ボタンを追加しました。今週の回数が右上に出ます。"],
   ["1.22.4","筋トレの人体図を、紺色の体に色分けされた筋肉のイラストに差し替えました。鍛えた筋肉ほど元の色でくっきり光り、日がたつと薄くなります。"],
   ["1.22.3","筋トレの人体図を、筋肉が分かれて描かれたイラストに差し替えました。"],
