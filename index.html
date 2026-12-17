@@ -298,6 +298,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 .news-item a{color:var(--ink);text-decoration:none;font-size:16px;line-height:1.6}
 .timer-stage{position:relative;height:300px;overflow:hidden;border:3px solid var(--line);
   box-shadow:0 0 0 2px #04060f;margin-bottom:14px;background:#0a0f22}
+.timer-stage.work-anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .timer-stage .scene{width:max(100%,calc(300px*0.5625))}
 .timer-clock{font-size:64px;text-align:center;color:#fff;letter-spacing:.06em;line-height:1.15;
   text-shadow:4px 4px 0 rgba(0,0,0,.6)}
@@ -324,7 +325,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.22.12";
+var APP_VERSION = "1.22.13";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1603,6 +1604,8 @@ function chibiHeightPct(action,y){
   return (action.kind==="sit"?standing*0.84:standing)*100*(POSE_SCALE[action.pose]||1)/(action.zoom||1);
 }
 /* ポモドーロ画面: シオン（足元〜頭）が枠の真ん中に来るように部屋の絵をずらす */
+/* ポモドーロの集中中に流すシオンの作業アニメ */
+var POMO_WORK_ANIM="assets/1974d796b1.webp";
 function positionTimerScene(act){
   var stage=$("#view-timer .timer-stage"), scene=stage&&$(".scene",stage);
   if(!scene) return;
@@ -2001,6 +2004,7 @@ function renderTimer(){
   }).join("");
   $("#view-timer").innerHTML=topbar("ポモドーロタイマー")+
     '<div class="scroll">'+
+    (timer.phase==="focus"?'<div class="timer-stage work-anim"><img src="'+POMO_WORK_ANIM+'" alt="作業中のシオン"></div>':
     '<div class="timer-stage"><div class="scene">'+
       '<img class="bg" src="assets/c593a75f1d.webp" alt="ちびシオンの部屋">'+
       '<div class="amb" style="background:'+act.amb+'"></div>'+
@@ -2008,7 +2012,7 @@ function renderTimer(){
       '<div class="chibi '+act.idle+'" style="left:'+act.spot.x+'%;top:'+act.spot.y+
         '%;height:'+chibiHeightPct(act,act.spot.y)+'%">'+
         '<img src="'+cp(act.pose)+'" alt="ちびシオン"></div>'+
-    '</div></div>'+
+    '</div></div>')+
     '<div class="timer-phase">'+phaseLabel+(timer.sets?'　'+timer.sets+'セット完了':'')+'</div>'+
     '<div class="small" style="text-align:center;margin-top:-4px">'+(timer.phase==="long"?"しっかり休んで。次からまた"+every+"セットよ":
       (toLong===1?"次の集中が終わったら長い休憩":"あと"+toLong+"セットで長い休憩"))+'</div>'+
@@ -2571,6 +2575,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
+  ["1.22.13","ポモドーロの集中中は、パソコンで作業するシオンのアニメーションが流れるようにしました。"],
   ["1.22.12","ホーム下のボタンを縦に大きくして、名前の帯でシオンの体が隠れないようにしました（顔から腰あたりまで見えます）。"],
   ["1.22.11","縦の短い画面では、ホーム下のボタンを少し小さくして、シオンが隠れないようにしました。"],
   ["1.22.10","ホームでセリフや下のボタンがシオンに重ならないよう、シオンの見える位置を自動で調整するようにしました。筋トレの回数は絵の上ではなく名前の横に出します。"],
