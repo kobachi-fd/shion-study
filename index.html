@@ -307,7 +307,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
 /* シオン勉強管理アプリ HTML版 — 単一HTMLファイルで動く静的版。
    記録はこのブラウザの localStorage に保存されます。 */
 var LS_KEY = "shion-study-html-v1";
-var APP_VERSION = "1.17.4";
+var APP_VERSION = "1.17.5";
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -351,7 +351,7 @@ var PLACES = [
     labels:["プラネタリウムで星を眺める","プラネタリウムで昼休み","プラネタリウムで読書"],
     lines:["星を見てると、悩みが少し小さく見えるの。","昼間なのに夜空、ちょっと得した気分でしょう。"],
     tap:["あれがオリオン座。……あなたの合格祈願、しておいたわ。","静かにね。今、流れ星が流れたの。"]},
-  {id:"museum", label:"美術館", img:"assets/d5e8ea98dd.webp", unlock:12, ar:"4/3", spot:{x:29.5,y:69}, dir:"back-left",
+  {id:"museum", label:"美術館", img:"assets/d5e8ea98dd.webp", unlock:12, ar:"4/3", spot:{x:27.5,y:67.8}, dir:"back-left",
     labels:["美術館で絵を眺める","美術館でひと休み","美術館で絵を眺める"],
     lines:["いい絵って、何度見ても新しい発見があるの。条文も同じよ。","ここは静かでいいわね。考えごとがはかどるの。"],
     tap:["あの月の絵、あなたの部屋に飾ったら似合いそう。","……しーっ。美術館では小声でね。"]},
@@ -2248,7 +2248,7 @@ function planHtml(){
 
 /* ---------------- 設定 ---------------- */
 var CHANGELOG=[
-  ["1.17.4","美術館で、シオンの膝がベンチからはみ出していたので座る位置を手前に直しました。"],
+  ["1.17.5","美術館で、シオンがベンチの座面の真ん中に座るよう位置を直しました。"],
   ["1.17.3","後ろ姿の切り方を作り直しました。太ももは膝の丸みまで残し、ふくらはぎだけを隠します。スカートやジーンズが削れていたのも直しました。"],
   ["1.17.2","後ろ姿で座るとき、太ももが欠けていたのを直しました。膝から下だけ隠れるようになっています。"],
   ["1.17.1","後ろ姿で座るときに、膝から下が見えないように直しました。"],
